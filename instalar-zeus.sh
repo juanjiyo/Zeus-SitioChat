@@ -2,7 +2,10 @@
 #
 # instalar-zeus.sh: instala y compila Zeus-SitioChat en un VPS nuevo (Debian o Ubuntu).
 #
-#   ./instalar-zeus.sh              instala lo que falte, compila y prepara la configuracion
+#   ./instalar-zeus.sh              instala lo que falte, compila y prepara la configuracion en esta misma carpeta
+#   ./instalar-zeus.sh ircd         igual, pero el servidor se instala en la carpeta ircd y este source queda solo
+#                                   para compilar. Un nombre sin barras (ircd) se crea JUNTO a la carpeta del source
+#                                   (hermana); con barras (./ircd, ../ircd, /srv/ircd, ~/ircd) se usa la ruta tal cual.
 #   ./instalar-zeus.sh --dry-run    solo informa de lo que haria; no instala ni escribe nada
 #   ./instalar-zeus.sh --jobs=N     procesos de compilacion en paralelo (por defecto, segun nucleos y memoria)
 #   ./instalar-zeus.sh --sin-swap   no crea swap aunque falte memoria (se compila con 1 proceso)
@@ -13,17 +16,22 @@
 #   3. Busca Qpid Proton (libqpid-proton-cpp). Si no lo encuentra, lo compila desde el
 #      qpid-proton-0.40.0.tar.gz que viene en el repo y lo instala en $HOME/zeus-deps (sin sudo).
 #   4. Ejecuta ./configure y make (nucleo, modulos y traducciones).
-#   5. Si no existen, crea zeus.yaml (copia de example.yaml con 3 cloak-keys aleatorias), los
-#      certificados TLS y run-watch.sh.
+#   5. Con carpeta de destino, copia ahi lo que necesita el servidor para funcionar: el binario Zeus,
+#      modules/*.so y lang/*/zeus.mo (se actualizan cada vez), y GeoLite2-Country.mmdb y motd.txt (solo si
+#      faltan). Despues, si no existen, crea zeus.yaml (copia de example.yaml con 3 cloak-keys aleatorias),
+#      los certificados TLS y run-watch.sh, en el destino. Sin carpeta de destino, todo eso queda en el source.
 # Antes de nada mide la memoria: cada proceso de compilacion llega a usar casi 1 GB. Si el equipo no
 # tiene margen ni para uno (por ejemplo, un VPS de 1 GB), crea un fichero de swap /swapfile-zeus de
 # 1 o 2 GB (no lo borra nunca; al final te dice como quitarlo) y reduce los procesos en paralelo.
 # No arranca el servidor, no toca ficheros que ya existan (zeus.yaml, certificados, base de datos)
-# y no guarda ni muestra contrasenas. Ejecutalo como usuario normal, no como root.
+# (en el destino tampoco: solo se reemplazan el binario, los modulos y las traducciones) y no guarda ni
+# muestra contrasenas. Ejecutalo como usuario normal, no como root.
 
 set -u
+ORIG_PWD=$(pwd)
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 AQUI=$(pwd)
+DEST=""
 
 DRY=0
 NUCLEOS=$(nproc 2>/dev/null || echo 1)
@@ -37,12 +45,29 @@ for a in "$@"; do
 		--dry-run) DRY=1 ;;
 		--jobs=*) JOBS="${a#*=}"; JOBS_FIJO=1 ;;
 		--sin-swap) NO_SWAP=1 ;;
-		-h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-		*) echo "Opcion desconocida: $a (usa --help)"; exit 2 ;;
+		-h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0 ;;
+		-*) echo "Opcion desconocida: $a (usa --help)"; exit 2 ;;
+		*) [ -z "$DEST" ] || { echo "Solo puedes indicar una carpeta de destino ($DEST y $a)"; exit 2; }
+		   DEST="$a" ;;
 	esac
 done
 if [ "$JOBS_FIJO" -eq 1 ]; then
 	case "$JOBS" in ''|*[!0-9]*|0) echo "--jobs debe ser un numero mayor que 0"; exit 2 ;; esac
+fi
+
+# Carpeta de destino: sin argumento, todo queda en el source (como siempre).
+if [ -z "$DEST" ]; then
+	DEST="$AQUI"
+else
+	case "$DEST" in
+		/*) ;;                                  # ruta absoluta
+		*/*) DEST="$ORIG_PWD/$DEST" ;;          # relativa con barras: respecto a donde lo ejecutas
+		*)  DEST="$(dirname "$AQUI")/$DEST" ;;  # nombre simple: carpeta hermana del source
+	esac
+	DEST=$(realpath -m "$DEST") || { echo "Ruta de destino no valida."; exit 2; }
+	[ "$DEST" != "$AQUI" ] || DEST="$AQUI"
+	case "$AQUI/" in "$DEST"/*) [ "$DEST" = "$AQUI" ] || { echo "El destino ($DEST) no puede contener la carpeta del source ($AQUI)."; exit 2; } ;; esac
+	if [ "$DEST" != "$AQUI" ] && [ -e "$DEST" ] && [ ! -d "$DEST" ]; then echo "El destino $DEST existe y no es una carpeta."; exit 2; fi
 fi
 
 LOG="$AQUI/instalacion-$(date +%Y%m%d-%H%M%S).log"
@@ -137,7 +162,7 @@ fi
 DISCO=$(df -Pm "$AQUI" | awk 'NR==2{print $4}')
 [ "${DISCO:-0}" -ge 2500 ] || fallo "Poco espacio en disco: $DISCO MB libres y hacen falta unos 2500 MB para compilar."
 ok "disco: $DISCO MB libres | procesos de compilacion en paralelo: $JOBS"
-info "carpeta: $AQUI | dependencias locales: $PREFIX"
+info "source: $AQUI | servidor en: $DEST | dependencias locales: $PREFIX"
 
 # ---------------------------------------------------------------- 2. paquetes
 paso "2/6 Paquetes del sistema"
@@ -232,7 +257,26 @@ else
 fi
 
 # ---------------------------------------------------------------- 5. configuracion y certificados
-paso "5/6 Configuracion y certificados"
+paso "5/6 Instalacion en el destino, configuracion y certificados"
+# Copia atomica (a un temporal y mv): reemplazar un binario o una libreria en uso es seguro.
+poner() { # poner ORIGEN DESTINO MODO
+	local tmp="$2.nuevo.$$"
+	cp -p "$1" "$tmp" && chmod "$3" "$tmp" && mv -f "$tmp" "$2" || { rm -f "$tmp"; fallo "No pude copiar $1 a $2."; }
+}
+if [ "$DEST" != "$AQUI" ]; then
+	if [ "$DRY" -eq 1 ]; then
+		info "(dry-run) se instalaria en $DEST: Zeus, modules/*.so ($(ls modules/*.cpp | wc -l) modulos), lang/*/zeus.mo, y GeoLite2-Country.mmdb y motd.txt si faltan"
+	else
+		[ -e "$DEST/Zeus" ] && YA_HABIA=1 || YA_HABIA=0
+		mkdir -p "$DEST/modules" || fallo "No pude crear $DEST."
+		poner Zeus "$DEST/Zeus" 755
+		for f in modules/*.so; do poner "$f" "$DEST/modules/$(basename "$f")" 755; done
+		for l in lang/*/; do n=$(basename "$l"); mkdir -p "$DEST/lang/$n"; poner "${l}zeus.mo" "$DEST/lang/$n/zeus.mo" 644; done
+		for f in GeoLite2-Country.mmdb motd.txt; do [ -e "$DEST/$f" ] || cp -p "$f" "$DEST/$f" || fallo "No pude copiar $f."; done
+		ok "servidor instalado en $DEST (binario, $(ls "$DEST"/modules/*.so | wc -l) modulos y traducciones)"
+		[ "$YA_HABIA" -eq 1 ] && info "Era una actualizacion: tu configuracion no se ha tocado. Reinicia Zeus para usar la version nueva."
+	fi
+fi
 # Zeus no arranca sin 3 claves secretas distintas para el cloak (80-1000 caracteres, con minusculas,
 # mayusculas y numeros). Se generan al azar y se escriben solo en zeus.yaml: nunca se muestran ni se registran.
 generar_clave() {
@@ -242,50 +286,52 @@ generar_clave() {
 		if [[ "$k" =~ [a-z] && "$k" =~ [A-Z] && "$k" =~ [0-9] && ${#k} -ge 80 ]]; then printf '%s' "$k"; return; fi
 	done
 }
-if [ -f zeus.yaml ]; then
+if [ -f "$DEST/zeus.yaml" ]; then
 	ok "zeus.yaml ya existe (no se toca)"
-	grep -q '^cloak-keys:' zeus.yaml || echo "    AVISO: tu zeus.yaml no tiene 'cloak-keys' (3 claves secretas). Zeus no arrancara sin ellas."
+	grep -q '^cloak-keys:' "$DEST/zeus.yaml" || echo "    AVISO: tu zeus.yaml no tiene 'cloak-keys' (3 claves secretas). Zeus no arrancara sin ellas."
 elif [ "$DRY" -eq 1 ]; then
 	info "(dry-run) se crearia zeus.yaml a partir de example.yaml, con 3 cloak-keys aleatorias"
 else
-	cp example.yaml zeus.yaml && chmod 600 zeus.yaml || fallo "No pude crear zeus.yaml."
+	cp example.yaml "$DEST/zeus.yaml" && chmod 600 "$DEST/zeus.yaml" || fallo "No pude crear zeus.yaml en $DEST."
 	{
 		echo
 		echo "# Claves secretas del cloak, generadas por instalar-zeus.sh. No las compartas ni las subas a git."
 		echo "# Si las cambias, cambian los hosts cloakeados de todos los usuarios."
 		echo "cloak-keys:"
 		for _ in 1 2 3; do echo "  - $(generar_clave)"; done
-	} >> zeus.yaml
+	} >> "$DEST/zeus.yaml"
 	ok "zeus.yaml creado a partir de example.yaml, con 3 cloak-keys aleatorias"
 fi
-if [ -f server.key ] && [ -f server.pem ]; then
+if [ -f "$DEST/server.key" ] && [ -f "$DEST/server.pem" ]; then
 	ok "certificado TLS ya existe (no se toca)"
 else
 	NOMBRE=$(hostname -f 2>/dev/null || hostname)
-	hacer openssl req -x509 -newkey rsa:4096 -keyout server.key -out server.pem -days 365 -nodes -subj "/CN=$NOMBRE" 2>/dev/null
-	hacer chmod 600 server.key
+	if [ "$DRY" -eq 1 ]; then info "(dry-run) openssl req -x509 ... -keyout $DEST/server.key -out $DEST/server.pem"; else
+		openssl req -x509 -newkey rsa:4096 -keyout "$DEST/server.key" -out "$DEST/server.pem" -days 365 -nodes -subj "/CN=$NOMBRE" 2>/dev/null
+		chmod 600 "$DEST/server.key"
+	fi
 	[ "$DRY" -eq 0 ] && ok "certificado TLS autofirmado creado (365 dias, CN=$NOMBRE)"
 fi
-if [ -f dh.pem ]; then
+if [ -f "$DEST/dh.pem" ]; then
 	ok "dh.pem ya existe (no se toca)"
 else
 	info "generando dh.pem (2048 bits, puede tardar un minuto)"
-	hacer openssl dhparam -out dh.pem 2048 2>/dev/null
+	if [ "$DRY" -eq 1 ]; then info "(dry-run) openssl dhparam -out $DEST/dh.pem 2048"; else openssl dhparam -out "$DEST/dh.pem" 2048 2>/dev/null; fi
 	[ "$DRY" -eq 0 ] && ok "dh.pem creado"
 fi
 
 # ---------------------------------------------------------------- 6. arranque
 paso "6/6 Script de arranque"
-if [ -f run-watch.sh ]; then
+if [ -f "$DEST/run-watch.sh" ]; then
 	ok "run-watch.sh ya existe (no se toca)"
 else
 	if [ "$DRY" -eq 1 ]; then
-		info "(dry-run) se crearia run-watch.sh"
+		info "(dry-run) se crearia $DEST/run-watch.sh"
 	else
 		{
 			echo '#!/bin/bash'
 			echo '# Arranca Zeus y lo relanza si se cae. Generado por instalar-zeus.sh'
-			echo "cd \"$AQUI\""
+			echo "cd \"$DEST\""
 			[ "$PROTON_LOCAL" -eq 1 ] && echo "export LD_LIBRARY_PATH=\"$LIBDIR\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\""
 			echo 'while true; do'
 			echo '  echo "=== START $(date +%H:%M:%S) ===" >> run.log'
@@ -293,8 +339,8 @@ else
 			echo '  echo "=== EXIT rc=$? $(date +%H:%M:%S) ===" >> run.log'
 			echo '  sleep 3'
 			echo 'done'
-		} > run-watch.sh
-		chmod +x run-watch.sh
+		} > "$DEST/run-watch.sh"
+		chmod +x "$DEST/run-watch.sh"
 		ok "run-watch.sh creado"
 	fi
 fi
@@ -307,11 +353,11 @@ fi
 cat <<EOF
 Instalacion terminada. Zeus NO esta arrancado.
 
-Antes de arrancarlo, edita zeus.yaml: serverName, network, hub, opers, links, listen,
+Antes de arrancarlo, edita $DEST/zeus.yaml: serverName, network, hub, opers, links, listen,
 las contrasenas (cgiirc y el resto) y los nicks de servicios. Las cloak-keys ya estan
 generadas; no las compartas. Despues, para arrancarlo:
 
-    cd $AQUI
+    cd $DEST
     nohup ./run-watch.sh >/dev/null 2>&1 &
 
 Comprueba que escucha con: ss -ltn | grep -E ':(6667|6697|7900)'
