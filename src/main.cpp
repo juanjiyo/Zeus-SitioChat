@@ -63,6 +63,13 @@ void doexit() {
 	if (!exiting) {
 		exiting = true;
 		std::cout << "Exiting Zeus." << std::endl;
+		// Vigilante: si algo del cierre se queda esperando (un cerrojo, la base de datos, un enlace caido),
+		// el proceso sale igualmente a los 10 s y run-watch.sh lo relanza. Antes podia quedarse colgado para siempre.
+		std::thread([]() {
+			std::this_thread::sleep_for(std::chrono::seconds(10));
+			std::cout << "Cierre forzado: el apagado tardo mas de 10 s." << std::endl;
+			std::_Exit(EXIT_FAILURE);
+		}).detach();
 		if (config["serverName"])
 			Server::Send("SQUIT " + config["serverName"].as<std::string>());
 		FlushSalidas(3000);   // que el SQUIT salga antes de cerrar (el envio ya no es sincrono)
@@ -70,14 +77,30 @@ void doexit() {
 			if (it->second->is_local == true && it->second->getMode('r') == true)
 				NickServ::UpdateLogin(it->second);
 		system("rm -f zeus.pid");
-		Module::UnloadAll();
+		// No se descargan los modulos aqui: los hilos de red siguen vivos y ejecutando sus comandos, y
+		// borrar los comandos y hacer dlclose bajo sus pies provocaba cierres con SIGSEGV (rc=139).
+		// Se llama a _Exit justo despues, asi que el sistema libera todo igualmente.
 		std::cout << "Exited." << std::endl;
 		std::_Exit(EXIT_SUCCESS);
 	}
 }
 
-void sHandler( int signum ) {
-	doexit();
+// SIGINT/SIGTERM: antes se ejecutaba doexit() dentro del manejador de senal, donde no es seguro usar
+// cerrojos, malloc ni la base de datos (si la senal caia en un hilo que los tenia cogidos, el cierre
+// se quedaba colgado). Ahora las senales se bloquean en todos los hilos y un hilo dedicado las espera
+// con sigwait() y hace el cierre en contexto normal.
+static void IniciarManejoSenales() {
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGINT);
+	sigaddset(&set, SIGTERM);
+	pthread_sigmask(SIG_BLOCK, &set, nullptr);   // se hereda en todos los hilos que se creen despues
+	std::thread([set]() {
+		int signum = 0;
+		sigset_t espera = set;
+		sigwait(&espera, &signum);
+		doexit();
+	}).detach();
 }
 
 void PublicSock::Server(std::string ip, std::string port) {
@@ -255,9 +278,7 @@ int main (int argc, char *argv[])
 	
 	write_pid();
 	atexit(doexit);
-	signal(SIGINT, sHandler);
-	signal(SIGTERM, sHandler);
-	signal(SIGKILL, sHandler);
+	IniciarManejoSenales();
 
 	if (config["database"]["type"].as<std::string>() == "sqlite3") {
 		system("touch zeus.db");

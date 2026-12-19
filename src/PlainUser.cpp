@@ -167,8 +167,10 @@ void deliver(const std::string &msg) override {
 
 void prior(const std::string &msg) override {
     if (!socket_.is_open()) {
-        throw std::runtime_error("Socket is not open");
+        // Como WebUser: cerrar al usuario y volver. Lanzar aqui una excepcion (nadie la captura en el
+        // PING de ping.cpp) abortaba el servidor entero (rc=134).
         Exit(false);
+        return;
     }
 
   std::string mensaje = msg + "\r\n";
