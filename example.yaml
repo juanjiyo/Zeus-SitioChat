@@ -146,3 +146,11 @@ modules:
   - path: modules/tagmsg.so
   - path: modules/watch.so
   - path: modules/whowas.so
+
+# cloak-keys (OBLIGATORIO): tres claves secretas distintas, de 80 a 1000 caracteres, con minusculas,
+# mayusculas y numeros. Sin ellas Zeus no arranca. instalar-zeus.sh las genera solas al crear zeus.yaml.
+# No las compartas ni las subas a git. Si las cambias, cambian los hosts cloakeados de todos los usuarios.
+# cloak-keys:
+#   - <clave 1>
+#   - <clave 2>
+#   - <clave 3>

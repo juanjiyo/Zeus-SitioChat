@@ -10,3 +10,22 @@ jobs:
     - uses: actions/checkout@v1
     - name: install
       run: ./instalar-zeus.sh
+    - name: arranque y prueba de conexion
+      run: |
+        # El example.yaml usa MySQL; en el runner no hay base de datos, asi que se prueba con SQLite
+        sed -i 's/^  type: mysql/  type: sqlite3/; s/^  cluster: true/  cluster: false/' zeus.yaml
+        export LD_LIBRARY_PATH="$HOME/zeus-deps/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        nohup ./Zeus -f > run.log 2>&1 &
+        ZPID=$!
+        for i in $(seq 1 40); do
+          ss -ltn | grep -q ':6667 ' && break
+          kill -0 "$ZPID" 2>/dev/null || break
+          sleep 1
+        done
+        if ! ss -ltn | grep -q ':6667 '; then
+          echo "Zeus no escucha en el puerto 6667. Ultimas lineas de run.log:"
+          grep -v '^Loading' run.log | tail -20
+          exit 1
+        fi
+        python3 tools/prueba-arranque.py 127.0.0.1 6667
+        kill "$ZPID"

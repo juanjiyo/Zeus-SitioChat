@@ -12,7 +12,8 @@
 #   3. Busca Qpid Proton (libqpid-proton-cpp). Si no lo encuentra, lo compila desde el
 #      qpid-proton-0.40.0.tar.gz que viene en el repo y lo instala en $HOME/zeus-deps (sin sudo).
 #   4. Ejecuta ./configure y make (nucleo, modulos y traducciones).
-#   5. Si no existen, crea zeus.yaml (copia de example.yaml), los certificados TLS y run-watch.sh.
+#   5. Si no existen, crea zeus.yaml (copia de example.yaml con 3 cloak-keys aleatorias), los
+#      certificados TLS y run-watch.sh.
 # No arranca el servidor, no toca ficheros que ya existan (zeus.yaml, certificados, base de datos)
 # y no guarda ni muestra contrasenas. Ejecutalo como usuario normal, no como root.
 
@@ -162,11 +163,30 @@ fi
 
 # ---------------------------------------------------------------- 5. configuracion y certificados
 paso "5/6 Configuracion y certificados"
+# Zeus no arranca sin 3 claves secretas distintas para el cloak (80-1000 caracteres, con minusculas,
+# mayusculas y numeros). Se generan al azar y se escriben solo en zeus.yaml: nunca se muestran ni se registran.
+generar_clave() {
+	local k
+	while :; do
+		k=$(openssl rand -base64 120 | tr -d '\n=+/' | cut -c1-100)
+		if [[ "$k" =~ [a-z] && "$k" =~ [A-Z] && "$k" =~ [0-9] && ${#k} -ge 80 ]]; then printf '%s' "$k"; return; fi
+	done
+}
 if [ -f zeus.yaml ]; then
 	ok "zeus.yaml ya existe (no se toca)"
+	grep -q '^cloak-keys:' zeus.yaml || echo "    AVISO: tu zeus.yaml no tiene 'cloak-keys' (3 claves secretas). Zeus no arrancara sin ellas."
+elif [ "$DRY" -eq 1 ]; then
+	info "(dry-run) se crearia zeus.yaml a partir de example.yaml, con 3 cloak-keys aleatorias"
 else
-	hacer cp example.yaml zeus.yaml && hacer chmod 600 zeus.yaml
-	[ "$DRY" -eq 0 ] && ok "zeus.yaml creado a partir de example.yaml"
+	cp example.yaml zeus.yaml && chmod 600 zeus.yaml || fallo "No pude crear zeus.yaml."
+	{
+		echo
+		echo "# Claves secretas del cloak, generadas por instalar-zeus.sh. No las compartas ni las subas a git."
+		echo "# Si las cambias, cambian los hosts cloakeados de todos los usuarios."
+		echo "cloak-keys:"
+		for _ in 1 2 3; do echo "  - $(generar_clave)"; done
+	} >> zeus.yaml
+	ok "zeus.yaml creado a partir de example.yaml, con 3 cloak-keys aleatorias"
 fi
 if [ -f server.key ] && [ -f server.pem ]; then
 	ok "certificado TLS ya existe (no se toca)"
@@ -218,7 +238,8 @@ cat <<EOF
 Instalacion terminada. Zeus NO esta arrancado.
 
 Antes de arrancarlo, edita zeus.yaml: serverName, network, hub, opers, links, listen,
-las contrasenas (cgiirc y el resto) y los nicks de servicios. Despues, para arrancarlo:
+las contrasenas (cgiirc y el resto) y los nicks de servicios. Las cloak-keys ya estan
+generadas; no las compartas. Despues, para arrancarlo:
 
     cd $AQUI
     nohup ./run-watch.sh >/dev/null 2>&1 &

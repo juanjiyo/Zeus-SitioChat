@@ -34,7 +34,7 @@ Copia de ZeusIRCd mantenida para la red SitioChat. Sobre el ZeusIRCd original a�
 
    Con `./instalar-zeus.sh --dry-run` solo muestra lo que haría, sin instalar ni escribir nada. Con `--jobs=N` eliges cuántos procesos usa al compilar (por defecto, como máximo 2).
 
-   El script instala con `apt` (pide la contraseña de `sudo`) solo los paquetes que falten, compila Qpid Proton si no lo encuentra (se instala en `~/zeus-deps`, sin `sudo`), ejecuta `./configure` y `make`, y crea lo que no exista: `zeus.yaml` (copia de `example.yaml`), el certificado TLS autofirmado, `dh.pem` y `run-watch.sh`. No pisa ningún fichero que ya esté. La primera compilación tarda varios minutos. Deja un registro en `instalacion-FECHA.log`.
+   El script instala con `apt` (pide la contraseña de `sudo`) solo los paquetes que falten, compila Qpid Proton si no lo encuentra (se instala en `~/zeus-deps`, sin `sudo`), ejecuta `./configure` y `make`, y crea lo que no exista: `zeus.yaml` (copia de `example.yaml` con tres `cloak-keys` aleatorias), el certificado TLS autofirmado, `dh.pem` y `run-watch.sh`. No pisa ningún fichero que ya esté. La primera compilación tarda varios minutos. Deja un registro en `instalacion-FECHA.log`.
 
 3. Edita `zeus.yaml` antes de arrancar. Como mínimo cambia:
 
@@ -44,6 +44,7 @@ Copia de ZeusIRCd mantenida para la red SitioChat. Sobre el ZeusIRCd original a�
    - `database`: el ejemplo usa MySQL con usuario `root`; para un solo servidor puedes usar `type: sqlite3` y `cluster: false`.
    - `listen` y `listen6`: las IPs y puertos en los que escuchará.
    - Los nicks de los servicios (`nickserv`, `chanserv`, `hostserv`, `operserv`).
+   - No cambies ni compartas las `cloak-keys` del final del fichero: son secretas, Zeus no arranca sin ellas y, si las cambias, cambian los hosts cloakeados de todos los usuarios.
 
 4. Arranca el servidor:
 
@@ -76,7 +77,7 @@ El `make clean` es necesario porque el Makefile no vigila los ficheros `.h`: si 
 
 ## Otras distribuciones
 
-`instalar-zeus.sh` solo usa `apt`. En otros sistemas instala a mano un compilador con C++20, `cmake`, `pkg-config`, `gettext` y `openssl`, y los paquetes de desarrollo de OpenSSL, SQLite3, maxminddb, MariaDB, yaml-cpp, argon2, uuid y cyrus-sasl. Después compila Qpid Proton (`qpid-proton-0.40.0.tar.gz`, incluido) y ejecuta `./configure` y `make`.
+`instalar-zeus.sh` solo usa `apt`. En otros sistemas instala a mano un compilador con C++20, `cmake`, `pkg-config`, `gettext` y `openssl`, y los paquetes de desarrollo de OpenSSL, SQLite3, maxminddb, MariaDB, yaml-cpp, argon2, uuid y cyrus-sasl. Después compila Qpid Proton (`qpid-proton-0.40.0.tar.gz`, incluido) y ejecuta `./configure` y `make`. Copia `example.yaml` a `zeus.yaml` y añade al final `cloak-keys:` con tres claves distintas, de 80 a 1000 caracteres y con minúsculas, mayúsculas y números (por ejemplo, el resultado de `openssl rand -base64 120 | tr -d '\n=+/' | cut -c1-100`, repetido tres veces). Sin ellas Zeus no arranca.
 
 La guía de instalación del proyecto original: [Click Here](https://github.com/Pryancito/zeusircd/wiki/INSTALLATION-GUIDE)
 
