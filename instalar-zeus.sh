@@ -272,6 +272,7 @@ if [ "$DEST" != "$AQUI" ]; then
 		poner Zeus "$DEST/Zeus" 755
 		for f in modules/*.so; do poner "$f" "$DEST/modules/$(basename "$f")" 755; done
 		for l in lang/*/; do n=$(basename "$l"); mkdir -p "$DEST/lang/$n"; poner "${l}zeus.mo" "$DEST/lang/$n/zeus.mo" 644; done
+		poner pass-oper.sh "$DEST/pass-oper.sh" 755
 		for f in GeoLite2-Country.mmdb motd.txt; do [ -e "$DEST/$f" ] || cp -p "$f" "$DEST/$f" || fallo "No pude copiar $f."; done
 		ok "servidor instalado en $DEST (binario, $(ls "$DEST"/modules/*.so | wc -l) modulos y traducciones)"
 		[ "$YA_HABIA" -eq 1 ] && info "Era una actualizacion: tu configuracion no se ha tocado. Reinicia Zeus para usar la version nueva."
