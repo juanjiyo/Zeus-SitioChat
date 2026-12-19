@@ -58,12 +58,14 @@ void write_pid () {
 	procid << getpid() << std::endl;
 	procid.close();
 }
+void FlushSalidas(int ms);   // Server.cpp
 void doexit() {
 	if (!exiting) {
 		exiting = true;
 		std::cout << "Exiting Zeus." << std::endl;
 		if (config["serverName"])
 			Server::Send("SQUIT " + config["serverName"].as<std::string>());
+		FlushSalidas(3000);   // que el SQUIT salga antes de cerrar (el envio ya no es sincrono)
 		for (auto it = Users.begin(); it != Users.end(); it++)
 			if (it->second->is_local == true && it->second->getMode('r') == true)
 				NickServ::UpdateLogin(it->second);

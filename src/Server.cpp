@@ -17,6 +17,11 @@
 
 #include <string>
 #include <map>
+#include <deque>
+#include <memory>
+#include <thread>
+#include <chrono>
+#include <condition_variable>
 #include <iostream>
 #include <sstream>
 #include <vector>
@@ -245,15 +250,124 @@ void Server::Send(std::string message)
 	}
 }
 
+// ---------------------------------------------------------------------------------------------
+// Envio a otros servidores SIN BLOQUEAR a quien llama.
+//
+// Antes, Server::send abria una conexion AMQP y esperaba a que el otro servidor la aceptara. Se
+// llamaba desde el hilo de escucha de AMQP (on_message, con ServersLock cogido) y desde el hilo
+// principal (tambien con ServersLock). Si los dos servidores hacian eso a la vez, el hilo de escucha
+// de cada uno esperaba al del otro, que estaba ocupado esperando al suyo: bloqueo mutuo (el hub
+// dejaba de aceptar conexiones y la base de datos del secundario no se sincronizaba nunca).
+//
+// Ahora Server::send solo encola el mensaje. Un hilo trabajador por servidor destino lo envia, sin
+// ningun cerrojo cogido, en el mismo orden en que se encolo. Nadie espera ya a otro servidor.
+namespace {
+struct ColaSalida {
+	std::mutex m;
+	std::condition_variable cv;
+	std::deque<std::string> mensajes;
+	bool enviando = false;
+};
+std::mutex mColas;
+std::map<std::string, std::shared_ptr<ColaSalida>> colas;   // una por servidor destino (ip:puerto)
+const size_t MAX_COLA = 100000;                             // tope de seguridad si el destino no responde
+
+// Igual que client, pero sabe si el otro servidor acepto el mensaje, y avisa de errores con
+// ServersLock cogido (los toca el hilo trabajador, no el de escucha).
+class ClienteEnvio : public client {
+  public:
+	bool ok = false;
+	ClienteEnvio(const std::string &u, const std::string &i, std::string m) : client(u, i, m) {}
+	void on_tracker_accept(proton::tracker &t) override { ok = true; client::on_tracker_accept(t); }
+	void on_sender_error(proton::sender &s) override {
+		std::lock_guard<std::recursive_mutex> guard(ServersLock);
+		client::on_sender_error(s);
+	}
+	void on_error(const proton::error_condition &c) override {
+		std::lock_guard<std::recursive_mutex> guard(ServersLock);
+		client::on_error(c);
+	}
+};
+
+void trabajadorSalida(std::shared_ptr<ColaSalida> cola, std::string url, std::string ip) {
+	for (;;) {
+		std::string mensaje;
+		{
+			std::unique_lock<std::mutex> lk(cola->m);
+			cola->cv.wait(lk, [&] { return !cola->mensajes.empty(); });
+			mensaje = std::move(cola->mensajes.front());
+			cola->mensajes.pop_front();
+			cola->enviando = true;
+		}
+		bool ok = false;
+		try {
+			ClienteEnvio c(url, ip, mensaje);
+			proton::container(c).run();
+			ok = c.ok;
+		} catch (const std::exception &e) {
+			std::cerr << e.what() << std::endl;
+		}
+		std::lock_guard<std::mutex> lk(cola->m);
+		cola->enviando = false;
+		// Si el destino no esta o rechaza el mensaje, el resto de la cola tampoco le serviria: ConnectCloud()
+		// volvera a mandar un BURST completo cuando vuelva a estar disponible.
+		if (!ok)
+			cola->mensajes.clear();
+	}
+}
+
+bool SalidaOcupada(const std::string &ip, const std::string &port) {
+	std::shared_ptr<ColaSalida> cola;
+	{
+		std::lock_guard<std::mutex> lk(mColas);
+		auto it = colas.find(ip + ":" + port);
+		if (it == colas.end())
+			return false;
+		cola = it->second;
+	}
+	std::lock_guard<std::mutex> lk(cola->m);
+	return cola->enviando || !cola->mensajes.empty();
+}
+}
+
+// Espera (hasta ms milisegundos) a que se vacien las colas de salida; se usa al apagar para que salga el SQUIT.
+void FlushSalidas(int ms) {
+	const auto fin = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+	for (;;) {
+		bool pendiente = false;
+		{
+			std::lock_guard<std::mutex> lk(mColas);
+			for (auto &kv : colas) {
+				std::lock_guard<std::mutex> lk2(kv.second->m);
+				if (kv.second->enviando || !kv.second->mensajes.empty())
+					pendiente = true;
+			}
+		}
+		if (!pendiente || std::chrono::steady_clock::now() >= fin)
+			return;
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
+	}
+}
+
 void Server::send(std::string message)
 {
-	try {
-		std::string url("//" + ip + ":" + port);
-		client c(url, ip, message);
-		proton::container(c).run();
-	} catch (const std::exception& e) {
-		std::cerr << e.what() << std::endl;
+	std::shared_ptr<ColaSalida> cola;
+	{
+		std::lock_guard<std::mutex> lk(mColas);
+		auto &p = colas[ip + ":" + port];
+		if (!p) {
+			p = std::make_shared<ColaSalida>();
+			std::thread(trabajadorSalida, p, std::string("//" + ip + ":" + port), ip).detach();
+		}
+		cola = p;
 	}
+	{
+		std::lock_guard<std::mutex> lk(cola->m);
+		if (cola->mensajes.size() >= MAX_COLA)
+			return;
+		cola->mensajes.push_back(std::move(message));
+	}
+	cola->cv.notify_one();
 }
 
 void Server::sendBurst (Server *server) {
@@ -413,7 +527,8 @@ void Server::CheckDead(const boost::system::error_code &e)
 
 void Server::ConnectCloud() {
 	for (Server *server : Server::snapshot()) {
-		if (Server::IsConected(server->ip) == false) {
+		// Si aun hay mensajes por enviar a ese servidor no se encola otro BURST: se acumularian sin parar.
+		if (Server::IsConected(server->ip) == false && SalidaOcupada(server->ip, server->port) == false) {
 			server->send("BURST");
 			Server::sendBurst(server);
 		}

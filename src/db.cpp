@@ -66,8 +66,7 @@ int DB::Sync(Server *server, const std::string &id) {
 	sql = "SELECT TEXTO FROM LAST WHERE rowid > " + rowid + " ORDER BY rowid ASC;";
 	datos = DB::SQLiteReturnVector(sql);
 	for (unsigned int i = 0; i < datos.size(); i++) {
-		std::thread t = std::thread([&server, &datos, i] { server->send(datos[i]); });
-		t.join();
+		server->send(datos[i]);   // solo encola: el envio real lo hace el hilo trabajador de Server::send
 	}
 	return datos.size();
 }
