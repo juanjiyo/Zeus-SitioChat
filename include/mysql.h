@@ -686,7 +686,7 @@ namespace mysql {
 
 		template <typename Value>
 		Value get_value(int i = 0) {
-			Value v, r;
+			Value v{}, r;
 			get_value(i, v);
 			r = std::move(v);
 			return r;
