@@ -80,6 +80,35 @@ make clean
 
 El `make clean` es necesario porque el Makefile no vigila los ficheros `.h`: si cambia alguno y no limpias, quedan objetos viejos que no coinciden. El instalador no toca `zeus.yaml`, los certificados, la base de datos ni el `motd.txt` de `ircd`: solo reemplaza el binario, los módulos y las traducciones. Con Zeus en marcha la copia es segura; para usar la versión nueva, reinícialo con `pkill -x Zeus` (`run-watch.sh` lo relanza).
 
+## Enlazar un segundo servidor
+
+Un servidor hace de **hub** (el que tiene los datos de referencia) y los demás se enlazan a él. Estos pasos son para dos servidores con SQLite; sustituye `IP_HUB` e `IP_2` por las IPs públicas reales de cada uno.
+
+1. **Instala Zeus en el servidor nuevo** (`./instalar-zeus.sh ircd`) y **no lo arranques todavía**.
+2. **Cada servidor escucha el enlace en su IP real**, no en `0.0.0.0` ni en `127.0.0.1`: Zeus identifica a cada servidor por esa IP. En `listen:`, la entrada con `class: server` lleva `ip: IP_HUB` (en el hub) o `ip: IP_2` (en el otro) y su puerto.
+3. **`links:` lleva las dos entradas en los dos servidores** (IP y puerto de cada uno). Zeus envía las credenciales de **su propia** entrada y compara las que recibe con las de **su propia** entrada, así que **las dos entradas deben tener el mismo `username` y `password`** (un secreto compartido largo y aleatorio).
+4. **`hub:` con el nombre (`serverName`) del hub en los dos**. Con SQLite, `database.cluster: false` en los dos.
+5. **TLS del enlace** (recomendado: va por internet). Crea una CA propia y un certificado por servidor con la IP en `subjectAltName`, y en los dos `zeus.yaml`:
+   ```
+   amqp:
+     tls: true
+     cert: amqp-cert.pem
+     key: amqp-key.pem
+     ca: amqp-ca.pem
+     verify: peer
+   ```
+   Cada servidor necesita `amqp-ca.pem` (la misma CA), su propio `amqp-cert.pem` y su `amqp-key.pem` (esta última con permisos `600`). **Guarda la clave de la CA fuera del repositorio y no la subas a git.**
+6. **Abre los puertos del enlace entre los dos servidores**, cada uno solo para la IP del otro (en `ufw` y, si tu proveedor lo tiene, en su cortafuegos de red; el del proveedor puede tardar un minuto en aplicarse).
+7. **Siembra la base de datos del servidor nuevo con una copia de la del hub.** Con el servidor nuevo parado, en el hub:
+   ```
+   sqlite3 zeus.db ".backup 'copia.db'"
+   ```
+   Copia `copia.db` al servidor nuevo como `zeus.db` (permisos `600`), y bórrala del hub cuando termines: lleva los hashes de contraseña. **No dejes que el servidor nuevo parta de una base vacía**: el enlace solo reproduce el diario de sentencias (`LAST`) y eso **no reconstruye** la base de datos (faltan canales y sobran nicks ya borrados).
+8. **En el servidor nuevo, `services: false`** en `zeus.yaml`, para que no repita las tareas automáticas de los services (caducidades, ChanFix, AutoLimit, correos) que ya corren en el hub.
+9. **Arranca primero el hub y después el otro.** En el `ircd.log` del hub aparecerá `Sincronizando BDDs.` y `BDDs sincronizadas, se actualizaron: N registros.` Los dos servidores deben acabar con el mismo número de entradas en la tabla `LAST`.
+
+El envío entre servidores no bloquea (los mensajes se encolan y los envía un hilo aparte), así que reiniciar o arrancar los dos a la vez ya no los cuelga; aun así conviene arrancarlos de uno en uno.
+
 ## Otras distribuciones
 
 `instalar-zeus.sh` solo usa `apt`. En otros sistemas instala a mano un compilador con C++20, `cmake`, `pkg-config`, `gettext` y `openssl`, y los paquetes de desarrollo de OpenSSL, SQLite3, maxminddb, MariaDB, yaml-cpp, argon2, uuid y cyrus-sasl. Después compila Qpid Proton (`qpid-proton-0.40.0.tar.gz`, incluido) y ejecuta `./configure` y `make`. Copia `example.yaml` a `zeus.yaml` y añade al final `cloak-keys:` con tres claves distintas, de 80 a 1000 caracteres y con minúsculas, mayúsculas y números (por ejemplo, el resultado de `openssl rand -base64 120 | tr -d '\n=+/' | cut -c1-100`, repetido tres veces). Sin ellas Zeus no arranca.
