@@ -9,4 +9,4 @@ jobs:
     steps:
     - uses: actions/checkout@v1
     - name: install
-      run: ./install.sh
+      run: ./instalar-zeus.sh
