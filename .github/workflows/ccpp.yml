@@ -9,9 +9,13 @@ jobs:
     steps:
     - uses: actions/checkout@v1
     - name: install
-      run: ./instalar-zeus.sh
-    - name: arranque y prueba de conexion
+      run: ./instalar-zeus.sh ircd
+    - name: arranque y prueba de conexion (desde la carpeta ircd, separada del source)
       run: |
+        SRC=$PWD
+        cd ../ircd
+        test ! -e "$SRC/zeus.yaml" && test ! -e "$SRC/run-watch.sh" || { echo 'El instalador ha dejado configuracion dentro del source'; exit 1; }
+        ls Zeus modules lang zeus.yaml run-watch.sh > /dev/null
         # El example.yaml usa MySQL; en el runner no hay base de datos, asi que se prueba con SQLite
         sed -i 's/^  type: mysql/  type: sqlite3/; s/^  cluster: true/  cluster: false/' zeus.yaml
         export LD_LIBRARY_PATH="$HOME/zeus-deps/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -27,5 +31,6 @@ jobs:
           grep -v '^Loading' run.log | tail -20
           exit 1
         fi
-        python3 tools/prueba-arranque.py 127.0.0.1 6667
+        python3 "$SRC/tools/prueba-arranque.py" 127.0.0.1 6667
+        test "$(readlink /proc/$ZPID/cwd)" = "$PWD"
         kill "$ZPID"
