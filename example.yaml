@@ -17,6 +17,10 @@ chanfix:
 #   key: server.key
 #   ca: server.pem      # CA que firma los certificados de los servidores
 #   verify: peer        # peer = valida la cadena | name = ademas el CN debe coincidir con el host
+# Solo para un servidor ENLAZADO a un hub: services: false apaga en este servidor las tareas automaticas
+# de los services (caducidad de nicks/canales, ChanFix, AutoLimit, correos, TGLINE), que ya corren en el hub.
+# Con un solo servidor, o en el hub, no lo pongas (por defecto es true).
+# services: false
 hub: HUB.ZeusIRCd.Net
 opers:
   - nick: test

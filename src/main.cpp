@@ -326,10 +326,19 @@ int main (int argc, char *argv[])
 		// Bajo el cerrojo: el hilo del listener AMQP toca Users y Servers a la vez.
 		std::lock_guard<std::recursive_mutex> guard(ServersLock);
 		mThrottle.clear();
-		OperServ::ExpireTGline();
-		ChanFix::Tick();
-		Expiry::Tick();
-		ChanServ::AutoLimitTick(); Whowas::Prune(); Mail::Tick(); Clones::Tick();
+		// services: false en zeus.yaml (solo para un servidor enlazado a un hub): este servidor no
+		// ejecuta las tareas automaticas de los services (caducidades, ChanFix, AutoLimit, correos...),
+		// que ya corren en el hub; si no, se harian dos veces.
+		const bool servicios = !config["services"] || config["services"].as<bool>(true);
+		if (servicios) {
+			OperServ::ExpireTGline();
+			ChanFix::Tick();
+			Expiry::Tick();
+			ChanServ::AutoLimitTick();
+			Mail::Tick();
+			Clones::Tick();
+		}
+		Whowas::Prune();
 		Server::ConnectCloud();
 	}
 	return 0;
