@@ -51,7 +51,7 @@ class CMD_Privmsg : public Module
 						!chan->IsOperator(user) && !chan->IsHalfOperator(user) && !chan->IsVoice(user) && user->getMode('o') == false) {
 					user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel is moderated, you cannot speak."));
 					return;
-				} else if (chan->isonflood() == true && ChanServ::Access(user->mNickName, chan->name) == 0 && user->getMode('K') == false) {
+				} else if (chan->isonflood() == true && ChanServ::Access(user->mNickName, chan->name) == 0 && user->getMode('K') == false && user->getMode('o') == false) {
 					user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel is on flood, you cannot speak."));
 					return;
 				} else if (chan->HasUser(user) == false && chan->hasflag('n')) {
@@ -76,7 +76,7 @@ class CMD_Privmsg : public Module
 						return;
 					}
 				}
-				if (user->getMode('K') == false)
+				if (user->getMode('K') == false && user->getMode('o') == false)
 					chan->increaseflood();
 				ChanModes::record(user, chan, mensaje);
 				{
