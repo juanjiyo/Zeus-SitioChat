@@ -116,7 +116,7 @@ std::string ChanFix::Fix(Channel *chan, bool manual) {
 	User *mejor = nullptr;
 	time_t mejorT = now;
 	bool mejorR = false;
-	for (User *u : chan->users) {
+	for (User *u : chan->Snapshot()) {
 		if (u == nullptr || u->bShunned == true || u->getMode('B') == true)
 			continue;
 		time_t t = now;
@@ -140,7 +140,7 @@ std::string ChanFix::Fix(Channel *chan, bool manual) {
 	chan->broadcast(":" + svc + " MODE " + chan->name + " +o " + mejor->mNickName);
 	chan->GiveOperator(mejor);
 	Server::Send("CMODE " + svc + " " + chan->name + " +o " + mejor->mNickName);
-	for (User *u : chan->users)
+	for (User *u : chan->Snapshot())
 		if (u->is_local == true)
 			u->deliver(":" + svc + " NOTICE " + chan->name + " :" + Utils::make_string(u->mLang, "The channel had no operators, so %s has been given operator status (ChanFix).", mejor->mNickName.c_str()));
 	DebugServ::say("CHANFIX", DebugServ::BLUE + chan->name + " " + DebugServ::C + "sin operadores: ChanFix da @ a" + DebugServ::BLUE + " " + mejor->mNickName);

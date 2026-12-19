@@ -58,7 +58,7 @@ public:
   {
 	deadline.cancel();
 	deadline.expires_from_now(boost::posix_time::seconds(10)); 
-	deadline.async_wait(std::bind(&SSLUser::check_deadline, this, std::placeholders::_1));
+	deadline.async_wait(std::bind(&SSLUser::check_deadline, shared_from_this(), std::placeholders::_1));
 	mHost = ip();
 	setMode('z', true);
 	bPing = time(0);
@@ -97,12 +97,14 @@ public:
   void check_deadline(const boost::system::error_code &e)
   {
 	if (!e) {
+		if (quit)
+			return;
 	    if (!bSentNick)
 	        Exit(true);
 	    else {
 	        deadline.cancel();
 	        deadline.expires_from_now(boost::posix_time::seconds(20)); 
-	        deadline.async_wait(std::bind(&SSLUser::check_ping, this, std::placeholders::_1));
+	        deadline.async_wait(std::bind(&SSLUser::check_ping, shared_from_this(), std::placeholders::_1));
 	    }
 	} else
 	    Exit(false);
@@ -110,13 +112,15 @@ public:
 
   void check_ping(const boost::system::error_code &e) {
 	if (!e) {
+		if (quit)
+			return;
 		if (bPing + 200 < time(0))
 			Exit(true);
         else {
 			deliver("PING :" + config["serverName"].as<std::string>());
 			deadline.cancel();
 			deadline.expires_from_now(boost::posix_time::seconds(20));
-			deadline.async_wait(std::bind(&SSLUser::check_ping, this, std::placeholders::_1));
+			deadline.async_wait(std::bind(&SSLUser::check_ping, shared_from_this(), std::placeholders::_1));
 		}
 	} else
 	    Exit(false);
@@ -131,14 +135,16 @@ public:
             Exit(false);
         }
 
-//        std::lock_guard<std::mutex> lock(mtx); // Use RAII for lock management
-        bool write_in_progress = !queue.empty();
-        queue.push(tagged(msg) + "\r\n");
-
-        if (write_in_progress) {
-            return;  // Avoid redundant calls to do_write
+        std::string linea = tagged(msg) + "\r\n";
+        {
+            // deliver() se llama desde cualquier hilo (cada broadcast entrega a usuarios de otros hilos)
+            // mientras el manejador de escritura de este usuario saca de la cola: sin cerrojo se corrompe el monton.
+            std::lock_guard<std::mutex> lock(mtx);
+            queue.push(std::move(linea));
+            if (escribiendo)
+                return;  // ya hay una escritura en curso: la continuara su manejador
+            escribiendo = true;
         }
-
         do_write();
     } catch (const std::exception& e) {
         // Handle exceptions gracefully (e.g., log the error, attempt reconnect)
@@ -205,14 +211,26 @@ public:
 
   void do_write()
   {
-  if (queue.empty()) return;
+  std::string *linea;
+  {
+    std::lock_guard<std::mutex> lock(mtx);
+    if (queue.empty()) {
+      escribiendo = false;
+      return;
+    }
+    // push() no invalida referencias en un deque, y solo se saca de la cola aqui, al acabar la escritura.
+    linea = &queue.front();
+  }
 
   auto self(shared_from_this());  // Ensure lifetime for callback
   boost::asio::async_write(socket_,
-    boost::asio::buffer(queue.front().data(), queue.front().length()),
+    boost::asio::buffer(linea->data(), linea->length()),
     [this, self](boost::system::error_code ec, std::size_t /*length*/) {
       if (!ec) {
-        queue.pop();  // Remove successfully written item
+        {
+          std::lock_guard<std::mutex> lock(mtx);
+          queue.pop();  // Remove successfully written item
+        }
         do_write();  // Continue writing if more items exist
       } else {
         Exit(false);  // Handle write error gracefully
@@ -225,6 +243,7 @@ public:
   boost::asio::streambuf mBuffer;
   std::queue<std::string> queue;
   std::mutex mtx;
+  bool escribiendo = false;  // protegido por mtx: hay una escritura asincrona en curso
 };
 
 void ListenSSL::start_accept()

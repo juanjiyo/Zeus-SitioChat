@@ -80,7 +80,7 @@ void Expiry::Tick() {
 		if (DB::EscapeChar(c->name) == true || ChanServ::IsRegistered(c->name) == false)
 			continue;
 		bool usado = false;
-		for (User *u : c->users)
+		for (User *u : c->Snapshot())
 			if (u != nullptr && u->getMode('r') == true && ChanServ::Access(u->mNickName, c->name) > 0) {
 				usado = true;
 				break;

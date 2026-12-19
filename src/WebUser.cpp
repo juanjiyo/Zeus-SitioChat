@@ -59,7 +59,7 @@ public:
   {
     deadline.cancel(); 
 	deadline.expires_from_now(boost::posix_time::seconds(10)); 
-	deadline.async_wait(std::bind(&WebUser::check_deadline, this, std::placeholders::_1));
+	deadline.async_wait(std::bind(&WebUser::check_deadline, shared_from_this(), std::placeholders::_1));
 	mHost = ip();
 	setMode('w', true);
 	bPing = time(0);
@@ -108,12 +108,14 @@ public:
   void check_deadline(const boost::system::error_code &e)
   {
 	if (!e) {
+		if (quit)
+			return;
 	    if (!bSentNick)
 	        Exit(true);
 	    else {
 	        deadline.cancel();
 	        deadline.expires_from_now(boost::posix_time::seconds(20)); 
-	        deadline.async_wait(std::bind(&WebUser::check_ping, this, std::placeholders::_1));
+	        deadline.async_wait(std::bind(&WebUser::check_ping, shared_from_this(), std::placeholders::_1));
 	    }
 	} else
 	    Exit(false);
@@ -121,13 +123,15 @@ public:
 
   void check_ping(const boost::system::error_code &e) {
 	if (!e) {
+		if (quit)
+			return;
 		if (bPing + 200 < time(0))
 			Exit(true);
         else {
 			deliver("PING :" + config["serverName"].as<std::string>());
 			deadline.cancel();
 			deadline.expires_from_now(boost::posix_time::seconds(20));
-			deadline.async_wait(std::bind(&WebUser::check_ping, this, std::placeholders::_1));
+			deadline.async_wait(std::bind(&WebUser::check_ping, shared_from_this(), std::placeholders::_1));
 		}
 	} else
 	    Exit(false);

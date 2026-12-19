@@ -89,12 +89,22 @@ void doexit() {
 // cerrojos, malloc ni la base de datos (si la senal caia en un hilo que los tenia cogidos, el cierre
 // se quedaba colgado). Ahora las senales se bloquean en todos los hilos y un hilo dedicado las espera
 // con sigwait() y hace el cierre en contexto normal.
-static void IniciarManejoSenales() {
+// Debe llamarse lo primero en main(): los modulos (p. ej. api.so) crean hilos al cargarse, y un hilo que
+// no tenga SIGINT/SIGTERM bloqueados las recibe con la accion por defecto y mata el proceso sin cerrar.
+static void BloquearSenales() {
 	sigset_t set;
 	sigemptyset(&set);
 	sigaddset(&set, SIGINT);
 	sigaddset(&set, SIGTERM);
 	pthread_sigmask(SIG_BLOCK, &set, nullptr);   // se hereda en todos los hilos que se creen despues
+}
+
+static void IniciarManejoSenales() {
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGINT);
+	sigaddset(&set, SIGTERM);
+	BloquearSenales();
 	std::thread([set]() {
 		int signum = 0;
 		sigset_t espera = set;
@@ -189,6 +199,7 @@ void PublicSock::ServerListen(std::string ip, std::string port)
 
 int main (int argc, char *argv[])
 {
+	BloquearSenales();
 	bool demonio = true;
 
 	if (argc == 1) {
@@ -361,6 +372,7 @@ int main (int argc, char *argv[])
 			Mail::Tick();
 			Clones::Tick();
 		}
+		Channel::ReapRetired();
 		Whowas::Prune();
 		Server::ConnectCloud();
 	}

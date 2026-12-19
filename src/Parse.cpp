@@ -70,6 +70,9 @@ static std::string FilterClientTags(const std::string &tags)
 
 void User::Parse(std::string message)
 {
+	// Tras Exit() el usuario ya no esta en Users: las lineas que quedaron en el bufer no se ejecutan.
+	if (quit)
+		return;
 	trim(message);
 	clientTags.clear();
 	if (!message.empty() && message[0] == '@') {

@@ -156,7 +156,7 @@ class CMD_Join : public Module
 						std::string errj = ChanModes::joincheck(user, chan);
 						if (!errj.empty()) {
 							Channels.erase(x[i]);
-							delete chan;
+							Channel::Retire(chan);
 							user->SendAsServer(errj);
 							continue;
 						}

@@ -821,7 +821,7 @@ std::string MemoServ::Send (User *from, const std::string &dest, const std::stri
 	if (canal) {
 		if (Channel::FindChannel(dest) == true) {
 			Channel *chan = Channel::GetChannel(dest);
-			std::vector<User *> us(chan->users.begin(), chan->users.end());
+			std::vector<User *> us = chan->Snapshot();
 			for (User *u : us)
 				if (u->getMode('r') == true && ChanServ::UserAccess(u, dest) >= ChanServ::Level(dest, "MEMO", 4) && Notify(u->mNickName) != "OFF" && Notify(u->mNickName) != "LOGON")
 					u->deliver(":" + svc + " NOTICE " + u->mNickName + " :" + Utils::make_string(u->mLang, "There is a new memo for the channel %s from %s.", dest.c_str(), from->mNickName.c_str()));

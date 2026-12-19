@@ -22,6 +22,30 @@
 
 std::mutex channel_mtx;
 
+static std::mutex retired_mtx;
+static std::vector<std::pair<Channel *, time_t>> retired_channels;
+
+void Channel::Retire(Channel *c)
+{
+  if (c == nullptr)
+    return;
+  std::lock_guard<std::mutex> guard(retired_mtx);
+  retired_channels.emplace_back(c, time(0));
+}
+
+void Channel::ReapRetired()
+{
+  std::lock_guard<std::mutex> guard(retired_mtx);
+  time_t now = time(0);
+  for (auto it = retired_channels.begin(); it != retired_channels.end();) {
+    if (now - it->second >= 60) {
+      delete it->first;
+      it = retired_channels.erase(it);
+    } else
+      ++it;
+  }
+}
+
 void Channel::part(User *user)
 {
   broadcast(user->messageHeader() + "PART " + name);
@@ -39,7 +63,7 @@ void Channel::part(User *user)
   if (users.size() == 0) {
 	std::string nombre = name;
 	std::transform(nombre.begin(), nombre.end(), nombre.begin(), ::tolower);
-	delete Channel::GetChannel(nombre);
+	Channel::Retire(Channel::GetChannel(nombre));
 	channel_mtx.lock();
     Channels.erase(nombre);
     channel_mtx.unlock();
@@ -69,21 +93,21 @@ void Channel::quit(User *user)
 	std::string nombre = name;
 	std::transform(nombre.begin(), nombre.end(), nombre.begin(), ::tolower);
 	channel_mtx.lock();
-	delete Channel::GetChannel(nombre);
+	Channel::Retire(Channel::GetChannel(nombre));
     Channels.erase(nombre);
     channel_mtx.unlock();
   }
 }
 
 void Channel::broadcast(const std::string message) {
-	for (auto *user : users) {
+	for (auto *user : Snapshot()) {
 		if (user->is_local == true)
 			user->deliver(message);
 	}
 }
 
 void Channel::broadcast_except_me(const std::string &nickname, const std::string &message) {
-	for (auto *user : users) {
+	for (auto *user : Snapshot()) {
 		if (user->mNickName != nickname && user->is_local == true)
 			user->deliver(message);
 	}
@@ -94,14 +118,14 @@ void Channel::broadcast_join(User *user) {
 	const std::string normal = user->messageHeader() + "JOIN " + name;
 	const std::string cuenta = user->getMode('r') ? user->mNickName : std::string("*");
 	const std::string extendido = user->messageHeader() + "JOIN " + name + " " + cuenta + " :" + (user->mRealName.empty() ? user->mNickName : user->mRealName);
-	for (auto *u : users) {
+	for (auto *u : Snapshot()) {
 		if (u->is_local == true)
 			u->deliver(u->cap_extended_join ? extendido : normal);
 	}
 }
 
 void Channel::broadcast_away(User *user, std::string away, bool on) {
-	for (auto *usr : users) {
+	for (auto *usr : Snapshot()) {
 		if (usr->away_notify == true && on) {
 			usr->deliver(user->messageHeader() + "AWAY " + away);
 		} else if (usr->away_notify == true && !on) {
@@ -129,8 +153,15 @@ Channel *Channel::GetChannel(std::string chan)
   return channel.second;
 }
 
+std::vector<User *> Channel::Snapshot()
+{
+  std::lock_guard<std::mutex> guard(channel_mtx);
+  return std::vector<User *>(users.begin(), users.end());
+}
+
 bool Channel::HasUser(User *user)
 {
+  std::lock_guard<std::mutex> guard(channel_mtx);
   return (users.find(user) != users.end());
 }
 
@@ -386,7 +417,7 @@ void Channel::send_userlist(User* user) {
 		}
 	}
 
-	for (auto *usr : users) {
+	for (auto *usr : Snapshot()) {
 		std::string nickname = usr->mNickName;
 		if (user->userhost_in_names)
 			nickname = usr->mNickName + "!" + usr->mIdent + "@" + usr->mvHost;
@@ -446,7 +477,7 @@ void Channel::SPBAN(std::string mask, std::string whois, std::string time) {
 }
 
 void Channel::send_who_list(User* user) {
-	for (auto *usr : users) {
+	for (auto *usr : Snapshot()) {
 		std::string oper = "";
 		std::string away = "H";
 		if (usr->getMode('o') == true && (usr->getMode('H') == false || user->getMode('o') == true || usr == user))

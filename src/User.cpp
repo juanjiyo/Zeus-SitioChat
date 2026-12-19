@@ -112,8 +112,11 @@ void User::MakeQuit()
     auto it = channels.begin();
     while (it != channels.end()) {
 		Channel *chan = Channel::GetChannel((*it)->name);
-		chan->quit(this);
-		chan->broadcast(messageHeader() + "QUIT :QUIT");
+		if (chan != nullptr) {
+			// Avisar ANTES de salir: quit() retira el canal si se queda vacio.
+			chan->broadcast_except_me(mNickName, messageHeader() + "QUIT :QUIT");
+			chan->quit(this);
+		}
 		it = channels.erase(it);
     }
     Watch::Offline(this, mNickName);
@@ -178,7 +181,7 @@ void User::CheckAccount()
 	std::string line = messageHeader() + "ACCOUNT " + acct;
 	std::set<User*> hechos;
 	for (auto channel : channels) {
-		for (auto *u : channel->users) {
+		for (auto *u : channel->Snapshot()) {
 			if (u != this && u->is_local == true && u->cap_account_notify == true && hechos.insert(u).second)
 				u->deliver(line);
 		}
@@ -216,12 +219,12 @@ void User::Cycle() {
 			hechos.insert(this);
 		}
 		for (auto channel : channels)
-			for (auto *u : channel->users)
+			for (auto *u : channel->Snapshot())
 				if (u->is_local == true && u->cap_chghost == true && hechos.insert(u).second)
 					u->deliver(chg);
 	}
 	auto sinChghost = [this](Channel *channel, const std::string &line) {
-		for (auto *u : channel->users)
+		for (auto *u : channel->Snapshot())
 			if (u != this && u->is_local == true && u->cap_chghost == false)
 				u->deliver(line);
 	};
@@ -314,7 +317,7 @@ void User::SPART(Channel* channel) {
 	if (channel->users.size() == 0) {
 		std::string nombre = channel->name;
 		std::transform(nombre.begin(), nombre.end(), nombre.begin(), ::tolower);
-		delete Channel::GetChannel(nombre);
+		Channel::Retire(Channel::GetChannel(nombre));
 		Channels.erase(nombre);
 	}
 }

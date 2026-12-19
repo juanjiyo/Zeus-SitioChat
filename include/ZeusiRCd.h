@@ -406,6 +406,12 @@ class Channel
 	void broadcast_join(User *user);
 	static bool FindChannel(std::string nombre);
 	static Channel *GetChannel(std::string chan);
+	// Un canal vacio no se borra al instante: otro hilo puede tener ya su puntero. Se libera pasados 60 s.
+	// Copia de los usuarios tomada bajo cerrojo: recorrer 'users' directamente mientras otro hilo
+	// entra o sale del canal invalida el iterador.
+	std::vector<User *> Snapshot();
+	static void Retire(Channel *c);
+	static void ReapRetired();
 	void send_userlist(User* user);
 	void send_who_list(User* user);
 
