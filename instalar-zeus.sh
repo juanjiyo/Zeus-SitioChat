@@ -4,7 +4,8 @@
 #
 #   ./instalar-zeus.sh              instala lo que falte, compila y prepara la configuracion
 #   ./instalar-zeus.sh --dry-run    solo informa de lo que haria; no instala ni escribe nada
-#   ./instalar-zeus.sh --jobs=N     procesos de compilacion en paralelo (por defecto min(nucleos, 2))
+#   ./instalar-zeus.sh --jobs=N     procesos de compilacion en paralelo (por defecto, segun nucleos y memoria)
+#   ./instalar-zeus.sh --sin-swap   no crea swap aunque falte memoria (se compila con 1 proceso)
 #
 # Que hace, en orden:
 #   1. Comprueba el sistema (Debian/Ubuntu con apt).
@@ -14,6 +15,9 @@
 #   4. Ejecuta ./configure y make (nucleo, modulos y traducciones).
 #   5. Si no existen, crea zeus.yaml (copia de example.yaml con 3 cloak-keys aleatorias), los
 #      certificados TLS y run-watch.sh.
+# Antes de nada mide la memoria: cada proceso de compilacion llega a usar casi 1 GB. Si el equipo no
+# tiene margen ni para uno (por ejemplo, un VPS de 1 GB), crea un fichero de swap /swapfile-zeus de
+# 1 o 2 GB (no lo borra nunca; al final te dice como quitarlo) y reduce los procesos en paralelo.
 # No arranca el servidor, no toca ficheros que ya existan (zeus.yaml, certificados, base de datos)
 # y no guarda ni muestra contrasenas. Ejecutalo como usuario normal, no como root.
 
@@ -22,19 +26,24 @@ cd "$(dirname "$(readlink -f "$0")")" || exit 1
 AQUI=$(pwd)
 
 DRY=0
-JOBS=$(nproc 2>/dev/null || echo 1)
-[ "$JOBS" -gt 2 ] && JOBS=2
+NUCLEOS=$(nproc 2>/dev/null || echo 1)
+JOBS=1
+JOBS_FIJO=0
+NO_SWAP=0
 PREFIX="${ZEUS_DEPS:-$HOME/zeus-deps}"
 
 for a in "$@"; do
 	case "$a" in
 		--dry-run) DRY=1 ;;
-		--jobs=*) JOBS="${a#*=}" ;;
-		-h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		--jobs=*) JOBS="${a#*=}"; JOBS_FIJO=1 ;;
+		--sin-swap) NO_SWAP=1 ;;
+		-h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 		*) echo "Opcion desconocida: $a (usa --help)"; exit 2 ;;
 	esac
 done
-case "$JOBS" in ''|*[!0-9]*|0) echo "--jobs debe ser un numero mayor que 0"; exit 2 ;; esac
+if [ "$JOBS_FIJO" -eq 1 ]; then
+	case "$JOBS" in ''|*[!0-9]*|0) echo "--jobs debe ser un numero mayor que 0"; exit 2 ;; esac
+fi
 
 LOG="$AQUI/instalacion-$(date +%Y%m%d-%H%M%S).log"
 if [ "$DRY" -eq 0 ]; then
@@ -51,6 +60,8 @@ hacer() { # ejecuta, o solo lo muestra con --dry-run
 fallo() { echo; echo "ERROR: $*"; [ "$DRY" -eq 0 ] && echo "Registro: $LOG"; exit 1; }
 
 [ "$DRY" -eq 1 ] && echo "MODO DRY-RUN: no se instala ni se escribe nada."
+SUDO=""
+[ "$(id -u)" -ne 0 ] && SUDO="sudo"
 [ "$(id -u)" -eq 0 ] && echo "AVISO: estas ejecutando como root; es mejor un usuario normal (el servidor no necesita root)."
 
 # ---------------------------------------------------------------- 1. sistema
@@ -67,7 +78,66 @@ case " ${ID:-} ${ID_LIKE:-} " in
 		exit 1 ;;
 esac
 [ -f configure ] && [ -f example.yaml ] && [ -d src ] || fallo "Ejecuta el script desde la carpeta del repositorio de Zeus."
-info "carpeta: $AQUI | compilacion en paralelo: $JOBS | dependencias locales: $PREFIX"
+
+# ---------------------------------------------------------------- recursos
+paso "Recursos del equipo (memoria y disco)"
+MEMINFO="${ZEUS_MEMINFO:-/proc/meminfo}"   # ZEUS_MEMINFO solo sirve para probar el script con otros valores
+meminfo_mb() { awk -v k="$1:" '$1==k {print int($2/1024)}' "$MEMINFO"; }
+MEM_TOTAL=$(meminfo_mb MemTotal); MEM_DISP=$(meminfo_mb MemAvailable)
+SWAP_TOTAL=$(meminfo_mb SwapTotal); SWAP_LIBRE=$(meminfo_mb SwapFree)
+MEM_TOTAL=${MEM_TOTAL:-0}; MEM_DISP=${MEM_DISP:-0}; SWAP_TOTAL=${SWAP_TOTAL:-0}; SWAP_LIBRE=${SWAP_LIBRE:-0}
+RESERVA=150        # MB que se dejan al sistema
+POR_PROCESO=1100   # MB por proceso de compilacion (medido: hasta ~1000 MB con los modulos mas pesados)
+PRESUPUESTO=$(( MEM_DISP + SWAP_LIBRE - RESERVA ))
+info "RAM: $MEM_TOTAL MB ($MEM_DISP MB libres) | swap: $SWAP_TOTAL MB ($SWAP_LIBRE MB libres) | nucleos: $NUCLEOS"
+SWAP_ARCHIVO=/swapfile-zeus
+SWAP_CREADA=0
+if [ "$PRESUPUESTO" -lt "$POR_PROCESO" ]; then
+	FALTA=$(( 2000 - PRESUPUESTO ))
+	SWAP_MB=1024; [ "$FALTA" -gt 1024 ] && SWAP_MB=2048
+	if [ "$NO_SWAP" -eq 1 ]; then
+		echo "    AVISO: hay poca memoria para compilar y has elegido --sin-swap: el equipo puede quedarse sin memoria y colgarse."
+	else
+		info "no hay memoria para compilar con seguridad: se necesita swap (se crean $SWAP_MB MB en $SWAP_ARCHIVO)"
+		LIBRE_RAIZ=$(df -Pm / | awk 'NR==2{print $4}')
+		[ "${LIBRE_RAIZ:-0}" -ge $(( SWAP_MB + 1500 )) ] || fallo "No hay espacio para el swap: $LIBRE_RAIZ MB libres y hacen falta $(( SWAP_MB + 1500 )) MB. Libera disco o usa --sin-swap."
+		if [ "$DRY" -eq 1 ]; then
+			info "(dry-run) fallocate -l ${SWAP_MB}M $SWAP_ARCHIVO && mkswap && swapon"
+			SWAP_CREADA=1
+		else
+			if [ "$(id -u)" -ne 0 ] && ! command -v sudo >/dev/null 2>&1; then
+				fallo "Hace falta swap y no hay sudo. Como root: fallocate -l ${SWAP_MB}M $SWAP_ARCHIVO && chmod 600 $SWAP_ARCHIVO && mkswap $SWAP_ARCHIVO && swapon $SWAP_ARCHIVO"
+			fi
+			if [ -e "$SWAP_ARCHIVO" ]; then
+				# ya existe de una ejecucion anterior: se reutiliza, nunca se sobrescribe
+				$SUDO swapon "$SWAP_ARCHIVO" 2>/dev/null || swapon --show=NAME --noheadings | grep -q "^$SWAP_ARCHIVO$" || fallo "$SWAP_ARCHIVO ya existe y no se puede activar. Revisalo a mano (no lo toco)."
+				SWAP_MB=$(( $(stat -c %s "$SWAP_ARCHIVO") / 1048576 ))
+			else
+				{ $SUDO fallocate -l "${SWAP_MB}M" "$SWAP_ARCHIVO" || $SUDO dd if=/dev/zero of="$SWAP_ARCHIVO" bs=1M count="$SWAP_MB" status=none; } || fallo "No se pudo crear $SWAP_ARCHIVO."
+				$SUDO chmod 600 "$SWAP_ARCHIVO" && $SUDO mkswap "$SWAP_ARCHIVO" >/dev/null && $SUDO swapon "$SWAP_ARCHIVO" || fallo "No se pudo activar el swap en $SWAP_ARCHIVO."
+			fi
+			SWAP_CREADA=1
+		fi
+		PRESUPUESTO=$(( PRESUPUESTO + SWAP_MB ))
+		ok "swap de $SWAP_MB MB preparado"
+	fi
+else
+	ok "memoria suficiente para compilar"
+fi
+# Los procesos en paralelo se calculan solo con la RAM: el swap es una red de seguridad, no memoria para trabajar
+RAM_UTIL=$(( MEM_DISP - RESERVA ))
+if [ "$JOBS_FIJO" -eq 0 ]; then
+	JOBS=$(( RAM_UTIL / POR_PROCESO ))
+	[ "$JOBS" -gt "$NUCLEOS" ] && JOBS=$NUCLEOS
+	[ "$JOBS" -gt 4 ] && JOBS=4
+	[ "$JOBS" -lt 1 ] && JOBS=1
+elif [ $(( JOBS * POR_PROCESO )) -gt "$RAM_UTIL" ]; then
+	echo "    AVISO: --jobs=$JOBS necesita unos $(( JOBS * POR_PROCESO )) MB de RAM y hay $RAM_UTIL MB utiles: irá lento (swap) o puede quedarse sin memoria."
+fi
+DISCO=$(df -Pm "$AQUI" | awk 'NR==2{print $4}')
+[ "${DISCO:-0}" -ge 2500 ] || fallo "Poco espacio en disco: $DISCO MB libres y hacen falta unos 2500 MB para compilar."
+ok "disco: $DISCO MB libres | procesos de compilacion en paralelo: $JOBS"
+info "carpeta: $AQUI | dependencias locales: $PREFIX"
 
 # ---------------------------------------------------------------- 2. paquetes
 paso "2/6 Paquetes del sistema"
@@ -248,3 +318,11 @@ Comprueba que escucha con: ss -ltn | grep -E ':(6667|6697|7900)'
 y mira run.log si algo falla. El certificado TLS es autofirmado: cambialo por uno real si lo necesitas.
 Registro de esta instalacion: $LOG
 EOF
+if [ "$SWAP_CREADA" -eq 1 ]; then
+	cat <<EOF
+
+Se ha usado el swap $SWAP_ARCHIVO ($SWAP_MB MB). Dejalo activo mientras compilas o arrancas Zeus en un equipo con poca RAM.
+Se pierde al reiniciar; para dejarlo fijo anade a /etc/fstab la linea:  $SWAP_ARCHIVO none swap sw 0 0
+Para quitarlo cuando ya no lo necesites (lo tienes que hacer tu):  sudo swapoff $SWAP_ARCHIVO && sudo rm $SWAP_ARCHIVO
+EOF
+fi

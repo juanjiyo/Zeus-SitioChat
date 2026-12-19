@@ -36,6 +36,8 @@ Copia de ZeusIRCd mantenida para la red SitioChat. Sobre el ZeusIRCd original a�
 
    El script instala con `apt` (pide la contraseña de `sudo`) solo los paquetes que falten, compila Qpid Proton si no lo encuentra (se instala en `~/zeus-deps`, sin `sudo`), ejecuta `./configure` y `make`, y crea lo que no exista: `zeus.yaml` (copia de `example.yaml` con tres `cloak-keys` aleatorias), el certificado TLS autofirmado, `dh.pem` y `run-watch.sh`. No pisa ningún fichero que ya esté. La primera compilación tarda varios minutos. Deja un registro en `instalacion-FECHA.log`.
 
+   Antes de compilar mide la memoria y el disco. Cada proceso de compilación llega a usar casi 1 GB de RAM, así que en un VPS pequeño (por ejemplo 1 GB de RAM y 1 núcleo) compila con un solo proceso y, si no hay margen, crea un fichero de swap de 1 o 2 GB en `/swapfile-zeus` (necesita `sudo`; nunca lo borra y al final te explica cómo quitarlo). Con `--sin-swap` no lo crea. Hacen falta unos 2,5 GB de disco libres. Con 1 GB de RAM y 1 vCore la compilación completa es lenta; tarda bastante más que en un servidor de 2 núcleos.
+
 3. Edita `zeus.yaml` antes de arrancar. Como mínimo cambia:
 
    - `serverName`, `network` y `hub`.
