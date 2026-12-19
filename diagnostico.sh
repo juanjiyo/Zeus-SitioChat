@@ -16,6 +16,8 @@ echo "  modulos .so: $(ls modules/*.so 2>/dev/null | wc -l)"
 echo "  traducciones: $(ls lang/*/zeus.mo 2>/dev/null | wc -l)"
 
 echo; echo "== Librerias que faltan (ldd)"
+DEPS="${ZEUS_DEPS:-$HOME/zeus-deps}"
+[ -d "$DEPS/lib" ] && export LD_LIBRARY_PATH="$DEPS/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ldd ./Zeus 2>&1 | grep -i "not found" || echo "  ninguna"
 
 echo; echo "== Ultimas lineas de run.log (sin lineas con pass/hash/key)"
@@ -26,6 +28,13 @@ if command -v python3 >/dev/null && python3 -c "import yaml" 2>/dev/null; then
 	python3 -c "import yaml,sys; yaml.safe_load(open('zeus.yaml')); print('  YAML correcto')" 2>&1 | tail -n 3
 else
 	echo "  (no hay python3-yaml; omitido)"
+fi
+
+N=$(grep -o "error at line [0-9]*" run.log 2>/dev/null | tail -n 1 | grep -o "[0-9]*$")
+if [ -n "$N" ]; then
+	echo; echo "== zeus.yaml alrededor de la linea $N (valores de pass/key tapados; \$ marca el fin de linea)"
+	awk -v n="$N" 'NR>=n-3 && NR<=n+1 {print NR": "$0}' zeus.yaml \
+		| sed -E 's/((pass|passwd|password|key|keys|secret|hash)[A-Za-z_-]*:).*/\1 [oculto]/I' | cat -A
 fi
 
 echo; echo "== Puertos de escucha ocupados (6667, 6697, 7000, 8000)"
