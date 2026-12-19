@@ -1,0 +1,2329 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ZeusiRCd 4.0\n"
+"Report-Msgid-Bugs-To: rodrigo@aureaworld.es\n"
+"Last-Translator: Rodrigo Santidrian <rodrigo@aureaworld.es>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "My name is: %s"
+msgstr "Mi nombre es: %s"
+
+msgid "Zeus IRC Daemon started"
+msgstr "Demonio Zeus iRCd iniciado"
+
+msgid "You have started wrong the ircd. For help check: %s -h"
+msgstr "Has iniciado mal el ircd. Para ayuda consulta: %s -h"
+
+msgid "Use: %s [-c server.conf] [-p password] -f [-start|-stop|-restart]"
+msgstr "Uso: %s [-c server.conf] [-p password] -f [-start|-stop|-restart]"
+
+msgid "Start: %s -start | Stop: %s -stop | Restart: %s -restart"
+msgstr "Iniciar: %s -start | Parar: %s -stop | Reiniciar: %s -restart"
+
+msgid "Error loading config file."
+msgstr "Error al cargar el archivo de configuracion."
+
+msgid "Password %s crypted: %s"
+msgstr "Password %s encriptada: %s"
+
+msgid "The server is already started, if not, delete zeus.pid file."
+msgstr "El servidor ya esta iniciado, si no es asi borre el archivo zeus.pid."
+
+msgid "The server is not started, if not, stop it manually."
+msgstr "El servidor no esta iniciado, si no es asi parelo manualmente."
+
+msgid "User limit set to: %s"
+msgstr "Limite de usuarios configurado a: %s"
+
+msgid "Data Error."
+msgstr "Error en los datos."
+
+msgid "Error in nick or channel input."
+msgstr "Error al introducir el nick o el canal."
+
+msgid "The channel contains no-valid characters."
+msgstr "El canal contiene caracteres no validos."
+
+msgid "The channel %s is already registered."
+msgstr "El canal %s ya esta registrado."
+
+msgid "The channel %s is not registered."
+msgstr "El canal %s no esta registrado."
+
+msgid "The nick contains no-valid characters."
+msgstr "El nick contiene caracteres no validos."
+
+msgid "The nick %s is already registered."
+msgstr "El nick %s ya esta registrado."
+
+msgid "The nick %s is not registered."
+msgstr "El nick %s no esta registrado."
+
+msgid "Error at data input."
+msgstr "Error al introducir los datos."
+
+msgid "The HUB doesnt exists, DBs are in read-only mode."
+msgstr "El HUB no existe, las BDs estan en modo de solo lectura."
+
+msgid "The channel %s cannot be registered. Please contact with an iRCop."
+msgstr "El canal %s no ha sido registrado. Contacte con algun iRCop."
+
+msgid "The channel has been registered."
+msgstr "El canal ha sido registrado."
+
+msgid "The channel %s has been registered."
+msgstr "El canal %s ha sido registrado."
+
+msgid "The password contains no valid characters (!:;')."
+msgstr "El password contiene caracteres no validos (!:;')."
+
+msgid "The nick %s cannot be registered. Please contact with an iRCop."
+msgstr "El nick %s no ha sido registrado. Contacte con algun iRCop."
+
+msgid "The nick %s has been registered."
+msgstr "El nick %s ha sido registrado."
+
+msgid "The channel %s cannot be deleted. Please contact with an iRCop."
+msgstr "El canal %s no ha podido ser borrado. Contacte con algun iRCop."
+
+msgid "The channel %s has been deleted."
+msgstr "El canal %s ha sido borrado."
+
+msgid "The nick %s is used by somebody. Cannot be deleted."
+msgstr "El nick %s esta en uso, no puede ser borrado."
+
+msgid "The nick %s cannot be deleted. Please contact with an iRCop."
+msgstr "El nick %s no ha podido ser borrado. Contacte con algun iRCop."
+
+msgid "The nick %s has been deleted."
+msgstr "El nick %s ha sido borrado."
+
+msgid "Logued in !"
+msgstr "Identificacion correcta !"
+
+msgid "Wrong login"
+msgstr "Identificacion no valida"
+
+msgid "The nick %s is online."
+msgstr "El nick %s esta conectado."
+
+msgid "The nick %s is offline."
+msgstr "El nick %s no esta conectado."
+
+msgid "The password for nick %s cannot be changed. Contact with an iRCop."
+msgstr "La password del nick %s no ha sido cambiada. Contacte con un iRCop."
+
+msgid "The password for nick %s has been changed to: %s"
+msgstr "La password del nick %s ha sido cambiada a: %s"
+
+msgid "The email seems to be wrong."
+msgstr "La direccion de correo parece no ser valida."
+
+msgid "The e-mail for nick %s cannot be changed. Contact with an iRCop."
+msgstr "El e-mail del nick %s no ha sido cambiado. Contacte con un iRCop."
+
+msgid "The e-mail for nick %s has been changed."
+msgstr "El e-mail del nick %s ha sido cambiado."
+
+msgid "Does not exists GLINE for that IP."
+msgstr "No existe GLINE con esa IP."
+
+msgid "The GLINE for IP %s cannot be deleted. Please contact with an iRCop."
+msgstr "El GLINE para la IP %s no ha podido ser borrado. Contacte con un IRCop."
+
+msgid "The GLINE for IP %s has been deleted."
+msgstr "El GLINE para la IP %s ha sido borrado."
+
+msgid "End of /NAMES list."
+msgstr "Fin de la lista /NAMES."
+
+msgid "End of /WHO list."
+msgstr "Fin de la lista /WHO."
+
+msgid "The channel has leaved the flood mode."
+msgstr "El canal ha salido del modo flood."
+
+msgid "The channel has entered into flood mode. The actions are restricted."
+msgstr "El canal ha entrado en modo flood, las acciones estan restringidas."
+
+msgid "Error at create the database %s."
+msgstr "Error al crear la base de datos %s."
+
+msgid "Failure at DB connection"
+msgstr "Fallo al conectar a la BDD"
+
+msgid "Failed to prepare insert: "
+msgstr "Fallo al preparar insert: "
+
+msgid "Cannot insert the record."
+msgstr "No se pudo insertar el registro."
+
+msgid "Failure /oper auth from nick: %s"
+msgstr "Intento fallido de autenticacion /oper del nick: %s"
+
+msgid "No nickname: [ /nick yournick ]"
+msgstr "No has proporcionado un Nick: [ /nick tunick ]"
+
+msgid "You cannot change your nick."
+msgstr "No puedes cambiar el nick."
+
+msgid "You need a password: [ /nick yournick:yourpass ]"
+msgstr "Necesitas una password: [ /nick tunick:tupass ]"
+
+msgid "Wrong password."
+msgstr "Password incorrecta."
+
+msgid "Welcome home."
+msgstr "Bienvenido a casa."
+
+msgid "The nick is used by somebody."
+msgstr "El nick ya esta en uso."
+
+msgid "More data is needed."
+msgstr "Necesito mas datos."
+
+msgid "You havent used the NICK command yet, you have limited access."
+msgstr "No has usado el comando NICK todavia, tu acceso es limitado."
+
+msgid "The channel name is empty."
+msgstr "Falta el nombre del canal."
+
+msgid "The channel name is too long."
+msgstr "El nombre del canal es demasiado largo."
+
+msgid "You enter in too much channels."
+msgstr "Has entrado en demasiados canales."
+
+msgid "The entrance is only allowed to registered nicks."
+msgstr "Solo se permite la entrada a nicks registrados."
+
+msgid "The entrance is only allowed to SSL users."
+msgstr "Solo se permite la entrada a usuarios conectados a traves de SSL."
+
+msgid "You got AKICK on this channel, you cannot pass."
+msgstr "Tienes AKICK en este canal, no puedes entrar."
+
+msgid "I need more data: [ /join #channel password ]"
+msgstr "Necesito mas datos: [ /join #canal password ]"
+
+msgid "You are already on this channel."
+msgstr "Ya estas dentro del canal."
+
+msgid "You are banned, cannot pass."
+msgstr "Estas baneado, no puedes entrar al canal."
+
+msgid "The channel is on flood, you cannot pass."
+msgstr "El canal esta en flood, no puedes entrar al canal."
+
+msgid "You are not into the channel."
+msgstr "No estas dentro del canal."
+
+msgid "No topic is set !"
+msgstr "No hay topic !"
+
+msgid "Channel :Users Name"
+msgstr "Canal: Usuarios"
+
+msgid "End of /LIST"
+msgstr "Fin de la lista /LIST"
+
+msgid "The channel is moderated, you cannot speak."
+msgstr "El canal esta moderado, no puedes hablar."
+
+msgid "The channel is on flood, you cannot speak."
+msgstr "El canal esta en flood, no puedes hablar."
+
+msgid "You are banned, cannot speak."
+msgstr "Estas baneado, no puedes hablar en el canal."
+
+msgid "Nickname %s try to make SPAM into channel: %s"
+msgstr "El nick %s ha intentado hacer SPAM en el canal: %s"
+
+msgid "The message of channel %s contains SPAM."
+msgstr "El mensaje del canal %s contiene SPAM."
+
+msgid "Nickname %s try to make SPAM to nick: %s"
+msgstr "El nick %s ha intentado hacer SPAM al nick: %s"
+
+msgid "Message to nick %s contains SPAM."
+msgstr "El mensaje al nick %s contiene SPAM."
+
+msgid "The nick %s only can receive messages from registered nicks."
+msgstr "El nick %s solo puede recibir mensajes de nicks registrados."
+
+msgid "The nick is offline, MeMo has been sent."
+msgstr "El nick no esta conectado, se le ha dejado un MeMo."
+
+msgid "The nick doesnt exists or cannot receive messages."
+msgstr "El nick no existe o no puede recibir mensajes."
+
+msgid "The channel doesnt exists."
+msgstr "El canal no existe."
+
+msgid "You are already an iRCop."
+msgstr "Ya eres un iRCop."
+
+msgid "Now you are an iRCop."
+msgstr "Ahora eres un iRCop."
+
+msgid "Login failed, your attempt has been notified."
+msgstr "Login Fallido, tu intento ha sido notificado."
+
+msgid "There are \002%s\002 users and \002%s\002 channels."
+msgstr "Hay \002%s\002 usuarios y \002%s\002 canales."
+
+msgid "There are \002%s\002 registered nicks and \002%s\002 registered channels."
+msgstr "Hay \002%s\002 nicks registrados y \002%s\002 canales registrados."
+
+msgid "There are \002%s\002 connected iRCops."
+msgstr "Hay \002%s\002 iRCops conectados."
+
+msgid "There are \002%s\002 connected servers."
+msgstr "Hay \002%s\002 servidores conectados."
+
+msgid "This server started as long as: %s"
+msgstr "Este servidor lleva encendido: %s"
+
+msgid "Version of ZeusiRCd: %s"
+msgstr "Version de ZeusiRCd: %s"
+
+msgid "Version of DataBase: %s"
+msgstr "Version de la base de datos: %s"
+
+msgid "You do not have iRCop privileges."
+msgstr "No tienes privilegios de iRCop."
+
+msgid "The config has been reloaded."
+msgstr "La configuracion ha sido recargada."
+
+msgid "The channel is empty."
+msgstr "El canal esta vacio."
+
+msgid "You do not have @ nor %."
+msgstr "No tienes @ ni %%."
+
+msgid "End of banned"
+msgstr "Fin de baneados"
+
+msgid "The BAN already exist."
+msgstr "El BAN ya existe."
+
+msgid "The BAN has been set."
+msgstr "El BAN ha sido fijado."
+
+msgid "The BAN does not exist."
+msgstr "El BAN no existe."
+
+msgid "The BAN has been deleted."
+msgstr "El BAN ha sido eliminado."
+
+msgid "End of /WHOIS."
+msgstr "Fin de /WHOIS."
+
+msgid "STATUS: \0036AKICK\003."
+msgstr "ESTADO: \0036AKICK\003."
+
+msgid "STATUS: \0036BANNED\003."
+msgstr "ESTADO: \0036BANEADO\003."
+
+msgid "STATUS: \0034EMPTY\003."
+msgstr "ESTADO: \0034VACIO\003."
+
+msgid "STATUS: \0033ACTIVE\003."
+msgstr "ESTADO: \0033ACTIVO\003."
+
+msgid "The channel is registered."
+msgstr "El canal esta registrado."
+
+msgid "You do not have access."
+msgstr "No tienes acceso."
+
+msgid "Your access is VOP."
+msgstr "Tu acceso es de VOP."
+
+msgid "Your access is HOP."
+msgstr "Tu acceso es de HOP."
+
+msgid "Your access is AOP."
+msgstr "Tu acceso es de AOP."
+
+msgid "Your access is SOP."
+msgstr "Tu acceso es de SOP."
+
+msgid "Your access is FOUNDER."
+msgstr "Tu acceso es de FUNDADOR."
+
+msgid "The channel has no modes."
+msgstr "El canal no tiene modos."
+
+msgid "The channel has modes:%s"
+msgstr "El canal tiene los modos:%s"
+
+msgid "The channel key is: %s"
+msgstr "La clave del canal es: %s"
+
+msgid "The founder of the channel is: %s"
+msgstr "El fundador del canal es: %s"
+
+msgid "Registered for: %s"
+msgstr "Registrado desde: %s"
+
+msgid "The channel is not registered."
+msgstr "El canal no esta registrado."
+
+msgid "STATUS: \0034OFFLINE\003."
+msgstr "ESTADO: \0034DESCONECTADO\003."
+
+msgid "STATUS: \0033CONNECTED\003."
+msgstr "ESTADO: \0033CONECTADO\003."
+
+msgid "The nick is registered."
+msgstr "Tiene el nick registrado."
+
+msgid "The email is: %s"
+msgstr "Su correo electronico es: %s"
+
+msgid "The website is: %s"
+msgstr "Su Web es: %s"
+
+msgid "The vHost is: %s"
+msgstr "Su vHost es: %s"
+
+msgid "Last seen on: %s"
+msgstr "Visto por ultima vez: %s"
+
+msgid "%s is: %s!%s@%s"
+msgstr "%s es: %s!%s@%s"
+
+msgid "The IP is: %s"
+msgstr "Su IP es: %s"
+
+msgid "Is an iRCop."
+msgstr "Es un iRCop."
+
+msgid "Connects trough a secure channel SSL."
+msgstr "Conecta mediante un canal seguro SSL."
+
+msgid "Connects trough WebChat."
+msgstr "Conecta mediante WebChat."
+
+msgid "None"
+msgstr "Ninguna"
+
+msgid "Your options are: %s"
+msgstr "Tus opciones son: %s"
+
+msgid "Connected from: %s"
+msgstr "Conectado desde: %s"
+
+msgid "The nick does not exist."
+msgstr "El nick no existe."
+
+msgid "The server is not listed in config."
+msgstr "El servidor no esta en mi lista."
+
+msgid "The server is already connected."
+msgstr "El servidor ya esta conectado."
+
+msgid "Connecting ..."
+msgstr "Conectando ..."
+
+msgid "Name: %s IP: %s"
+msgstr "Nombre: %s IP: %s"
+
+msgid "Connected at: %s"
+msgstr "Conectado a: %s"
+
+msgid "The server is not connected."
+msgstr "El servidor no esta conectado."
+
+msgid "You can not make an SQUIT to your own server."
+msgstr "No puedes hacer un SQUIT a tu propio servidor."
+
+msgid "The server has been disconnected."
+msgstr "El servidor ha sido desconectado."
+
+msgid "Unknown command."
+msgstr "Comando desconocido."
+
+msgid "Your nick is marked as SPAM."
+msgstr "Tu nick esta marcado como SPAM."
+
+msgid "HUB is not present, closing connection."
+msgstr "No hay HUB, cerrando conexion."
+
+msgid "Closing connection. HUB missmatch. ( %s > %s )"
+msgstr "Cerrando conexion. Los HUB no coinciden. ( %s > %s )"
+
+msgid "Error in DataBases, closing connection."
+msgstr "Error en las BDDs, cerrando conexion."
+
+msgid "Sincronyzing DataBases."
+msgstr "Sincronizando BDDs."
+
+msgid "DataBases syncronized, %s records updated."
+msgstr "BDDs sincronizadas, se actualizaron: %s registros."
+
+msgid "ERROR: invalid SERVER. Closing connection."
+msgstr "ERROR: SERVER invalido. Cerrando conexion."
+
+msgid "ERROR: invalid %s."
+msgstr "ERROR: %s invalido."
+
+msgid "Nickname %s enters to irc with ip: %s from server: %s"
+msgstr "Nick %s entra al irc con ip: %s desde el servidor: %s"
+
+msgid "ERROR: Can not introduce the user %s with SNICK command."
+msgstr "ERROR: No se pudo introducir el usuario %s mediante el comando SNICK."
+
+msgid "Nickname %s changes nick to %s from a remote server."
+msgstr "Nick %s se cambia el nick a %s desde un servidor remoto."
+
+msgid "An error happens."
+msgstr "Ha ocurrido un error."
+
+msgid "You have reached the maximum number of clones."
+msgstr "Has superado el numero maximo de clones."
+
+msgid "Your IP is in our DNSBL lists."
+msgstr "Tu IP esta en nuestras listas DNSBL."
+
+msgid "You connect too fast, wait 30 seconds to try connect again."
+msgstr "Te conectas demasiado rapido, espera 30 segundos para volver a conectarte."
+
+msgid "The server %s was splitted from network."
+msgstr "El servidor %s ha sido deslinkado de la red."
+
+msgid "The server %s is not present into config file."
+msgstr "El servidor %s no esta en el fichero de configuracion."
+
+msgid "Cannot connect to server: %s Port: %s"
+msgstr "No se ha podido conectar con el servidor: %s Puerto: %s"
+
+msgid "Connection attempt from: %s - Not found in config."
+msgstr "Intento de conexion de: %s - No se encontro en la configuracion."
+
+msgid "The server %s exists, the connection attempt was ignored."
+msgstr "El servidor %s ya existe, se ha ignorado el intento de conexion."
+
+msgid "Connection with %s right. Syncronizing ..."
+msgstr "Conexion con %s correcta. Sincronizando ..."
+
+msgid "End of syncronization with %s"
+msgstr "Fin de sincronizacion de %s"
+
+msgid "The connection has expired."
+msgstr "La conexion ha expirado."
+
+msgid "Wrong nick or channel."
+msgstr "Nick o canal incorrectos."
+
+msgid "The base64 file weights too much."
+msgstr "El archivo base64 es demasiado grande."
+
+msgid "Your client does not support send base64 over irc."
+msgstr "Tu cliente no soporta el envio de base64 a traves del irc."
+
+msgid "Nickname %s changes nick to: %s with ip: %s"
+msgstr "Nick %s se cambia el nick a: %s con ip: %s"
+
+msgid "Nick is in use."
+msgstr "El nick ya esta en uso."
+
+msgid "Nickname %s enter to irc with ip: %s"
+msgstr "Nick %s entra al irc con ip: %s"
+
+msgid "Welcome to \002%s.\002"
+msgstr "Bienvenido a \002%s.\002"
+
+msgid "Your server is: %s working with: %s"
+msgstr "Tu servidor es: %s funcionando con: %s"
+
+msgid "This server was created: %s"
+msgstr "Este servidor fue creado: %s"
+
+msgid "You are already registered !"
+msgstr "Ya estas registrado !"
+
+msgid "Nick %s leaves irc"
+msgstr "Nick %s sale del chat"
+
+msgid "Nick %s leaves channel: %s"
+msgstr "Nick %s sale del canal: %s"
+
+msgid "Nick %s joins channel: %s"
+msgstr "Nick %s entra al canal: %s"
+
+msgid "Nick %s leaves irc caused by a netsplit"
+msgstr "Nick %s sale del chat por un netsplit"
+
+msgid "To make this action, you need identify first."
+msgstr "Para efectuar esta accion necesitas tener el nick identificado."
+
+msgid "You need to be into the channel and got @ to make %s."
+msgstr "Necesitas estar dentro del canal y tener @ para hacer %s."
+
+msgid "You are not the founder of the channel."
+msgstr "No eres el fundador del canal."
+
+msgid "You do not have enough access."
+msgstr "No tienes suficiente acceso."
+
+msgid "The option NOACCESS is enabled for this user."
+msgstr "El nick tiene activada la opcion NOACCESS."
+
+msgid "The target nick is not registered."
+msgstr "El nick de destino no esta registrado."
+
+msgid "You do not have enough access to change founder."
+msgstr "No tienes acceso para cambiar el fundador."
+
+msgid "The founder cannot be changed."
+msgstr "No se ha podido cambiar el fundador."
+
+msgid "The founder has changed to: %s"
+msgstr "El fundador se ha cambiado a: %s"
+
+msgid "The nickname has already access: %s"
+msgstr "El nick ya tiene acceso de: %s"
+
+msgid "The record has been inserted."
+msgstr "Se ha insertado el registro."
+
+msgid "%s has been given to %s"
+msgstr "Se ha dado %s a %s"
+
+msgid "The user do not have access."
+msgstr "El usuario no tiene acceso."
+
+msgid "The record cannot be deleted."
+msgstr "El registro no se ha podido borrar."
+
+msgid "%s has been removed to %s"
+msgstr "Se ha quitado %s a %s"
+
+msgid "There is no access of %s"
+msgstr "No hay accesos de %s"
+
+msgid "\002%s\002 accessed by %s"
+msgstr "\002%s\002 accesado por %s"
+
+msgid "The topic is too long."
+msgstr "El topic es demasiado largo."
+
+msgid "The topic can not be changed."
+msgstr "El topic no se ha podido cambiar."
+
+msgid "The topic has changed."
+msgstr "El topic se ha cambiado."
+
+msgid "You are G-Lined. Reason: %s"
+msgstr "Tienes un G-Line. Motivo: %s"
+
+msgid "The mask already got AKICK."
+msgstr "La mascara ya tiene AKICK."
+
+msgid "The reason or the mask contains no-valid characters."
+msgstr "El motivo o la mascara contienen caracteres no validos."
+
+msgid "The AKICK can not be inserted."
+msgstr "El AKICK no se ha podido insertar."
+
+msgid "The user do not have AKICK."
+msgstr "El usuario no tiene AKICK."
+
+msgid "The AKICK for %s has been deleted."
+msgstr "Se ha quitado AKICK a %s."
+
+msgid "AKICK list of channel %s is empty."
+msgstr "No hay AKICKS en el canal %s."
+
+msgid "\002%s\002 updated by %s. Reason: %s"
+msgstr "\002%s\002 realizado por %s. Motivo: %s"
+
+msgid "The nick already got %s."
+msgstr "El nick ya tiene %s."
+
+msgid "The nick do not have any mode."
+msgstr "El nick no tiene ningun modo."
+
+msgid "The key contains no-valid characters."
+msgstr "La clave contiene caracteres no validos."
+
+msgid "The key is too long."
+msgstr "La clave es demasiado larga."
+
+msgid "The key can not be changed."
+msgstr "La clave no se ha podido cambiar."
+
+msgid "The key has changed to: %s"
+msgstr "La clave se ha cambiado a: %s"
+
+msgid "The available modes are: flood, onlyreg, autovoice, moderated, onlysecure, nonickchange, onlyweb"
+msgstr "Los modos disponibles son: flood, onlyreg, autovoice, moderated, onlysecure, nonickchange, onlyweb"
+
+msgid "Unknown mode."
+msgstr "Modo desconocido."
+
+msgid "The channel %s already got the mode %s"
+msgstr "El canal %s ya tiene el modo %s"
+
+msgid "The flood mode got parameters."
+msgstr "El modo flood tiene argumentos."
+
+msgid "The parameter of flood mode is incorrect."
+msgstr "El argumento del modo flood es incorrecto."
+
+msgid "The mode can not be setted."
+msgstr "El modo no se ha podido poner."
+
+msgid "The mode is setted."
+msgstr "El modo se ha fijado."
+
+msgid "The channel %s doesnt got the mode %s"
+msgstr "El canal %s no tiene el modo %s"
+
+msgid "The mode cannot be removed."
+msgstr "El modo no se ha podido quitar."
+
+msgid "The mode has been removed."
+msgstr "El modo se ha quitado."
+
+msgid "The key has been removed."
+msgstr "La key ha sido eliminada."
+
+msgid "The nick has activated the NOACCESS option."
+msgstr "El nick ha activado la opcion NOACCESS."
+
+msgid "The e-mail for nick %s has been deleted."
+msgstr "El e-mail del nick %s ha sido borrado."
+
+msgid "The url seems to be wrong."
+msgstr "La url parece incorrecta."
+
+msgid "The url for nick %s cannot be changed. Contact with an iRCop."
+msgstr "La url para el nick %s no ha podido ser cambiada. Contacte con un iRCop."
+
+msgid "Your URL has changed."
+msgstr "Has cambiado tu URL."
+
+msgid "Your URL has been deleted."
+msgstr "Has borrado tu URL."
+
+msgid "The option %s cannot be changed."
+msgstr "La opcion %s no ha podido ser cambiada."
+
+msgid "The option %s has been setted."
+msgstr "La opcion %s ha sido cambiada."
+
+msgid "The option %s has been deleted."
+msgstr "La opcion %s ha sido borrada."
+
+msgid "The language is not valid, the options are: %s."
+msgstr "El idioma no es valido, las opciones son: %s."
+
+msgid "The language cannot be setted."
+msgstr "El idioma no ha podido ser cambiado."
+
+msgid "The language has been setted to: %s."
+msgstr "El idioma ha cambiado a: %s."
+
+msgid "Memo from: %s Received %s Message: %s"
+msgstr "Memo de: %s Recibido: %s Mensaje: %s"
+
+msgid "The path %s is not valid."
+msgstr "El path %s no es valido."
+
+msgid "You do not own the path %s"
+msgstr "El path %s no te pertenece"
+
+msgid "The nick %s can not register more paths."
+msgstr "El nick %s no puede tener mas paths."
+
+msgid "The path %s is already registered."
+msgstr "El path %s ya esta registrado."
+
+msgid "Path %s can not be registered."
+msgstr "El path %s no ha podido ser registrado."
+
+msgid "Path %s has been registered by %s."
+msgstr "El path %s ha sido registrado por %s."
+
+msgid "Path %s can not be deleted."
+msgstr "El path %s no ha podido ser borrado."
+
+msgid "Path %s has been deleted."
+msgstr "El path %s ha sido borrado."
+
+msgid "The owner of path %s can not be changed."
+msgstr "El propietario del path %s no ha podido ser cambiado."
+
+msgid "The owner of path %s has changed to: %s."
+msgstr "El propietario del path %s ha sido cambiado a: %s."
+
+msgid "You already have a vHost request."
+msgstr "Ya tienes una peticion de vHost."
+
+msgid "Your request can not be deleted."
+msgstr "Tu peticion no ha podido ser borrada."
+
+msgid "Your request has been deleted."
+msgstr "Tu peticion ha sido borrada."
+
+msgid "Your request can not be registered."
+msgstr "Tu peticion no ha podido ser registrada."
+
+msgid "Your request has been registered successfully."
+msgstr "Tu peticion ha sido registrada con exito."
+
+msgid "Your nick does not have a vHost set."
+msgstr "Tu nick no tiene un vHost configurado."
+
+msgid "Your deletion of vHost cannot be ended."
+msgstr "Tu eliminacion de vHost no ha podido ser finalizada."
+
+msgid "Your deletion of vHost finished successfully."
+msgstr "Tu eliminacion de vHost ha sido finalizada con exito."
+
+msgid "The nick %s does not have a vHost request."
+msgstr "El nick %s no tiene una peticion de vHost."
+
+msgid "Your request can not be finished."
+msgstr "Tu aceptacion no ha podido ser finalizada."
+
+msgid "Your request has finished successfully."
+msgstr "Tu aceptacion ha sido finalizada con exito."
+
+msgid "End of LIST."
+msgstr "Fin de LIST."
+
+msgid "Nick too long."
+msgstr "Nick demasiado largo."
+
+msgid "You do not have a vHost request."
+msgstr "No tienes una peticion de vHost."
+
+msgid "The nick/channel is not registered."
+msgstr "El nick/canal no esta registrado."
+
+msgid "The server has reached maximum number of connections."
+msgstr "El servidor ha superado el numero maximo de conexiones."
+
+msgid "The record can not be inserted."
+msgstr "El registro no se ha podido insertar."
+
+msgid "The GLINE already exists."
+msgstr "El GLINE ya existe."
+
+msgid "The GLINE contains non-valid characters."
+msgstr "El GLINE contiene caracteres no validos."
+
+msgid "There is not GLINE with this IP."
+msgstr "No existe GLINE con esa IP."
+
+msgid "The GLINE has been removed."
+msgstr "Se ha quitado la GLINE."
+
+msgid "There is no GLINES."
+msgstr "No hay GLINES."
+
+msgid "\002%s\002 by %s. Reason: %s"
+msgstr "\002%s\002 por %s. Motivo: %s"
+
+msgid "The SPAM already exists."
+msgstr "El SPAM ya existe."
+
+msgid "The SPAM contains non-valid characters."
+msgstr "El SPAM contiene caracteres no validos."
+
+msgid "There is not SPAM with this MASK."
+msgstr "No existe SPAM con esa MASCARA."
+
+msgid "SPAM has been added to MASK: %s by nick %s."
+msgstr "Se ha insertado el SPAM a la MASCARA: %s por el nick: %s."
+
+msgid "SPAM has been deleted to MASK: %s by nick %s."
+msgstr "Se ha quitado el SPAM a la MASCARA: %s por el nick: %s."
+
+msgid "There is no SPAM."
+msgstr "No hay SPAM."
+
+msgid "\002%s\002 by %s. Flags: %s Reason: %s"
+msgstr "\002%s\002 por %s. Flags: %s Motivo: %s"
+
+msgid "The iRCop already exists."
+msgstr "El iRCop ya existe."
+
+msgid "There is not OPER with such nick."
+msgstr "No existe OPER con ese nick."
+
+msgid "There is no OPERs."
+msgstr "No hay OPERs."
+
+msgid "\002%s\002 opered by %s since: %s"
+msgstr "\002%s\002 opeado por %s hace: %s"
+
+msgid "OPER %s inserted by nick: %s."
+msgstr "Se ha insertado el OPER: %s por el nick: %s."
+
+msgid "OPER %s deleted by nick: %s."
+msgstr "Se ha borrado el OPER: %s por el nick: %s."
+
+msgid "Country: %s"
+msgstr "Pais: %s"
+
+msgid "The server is: %s"
+msgstr "El servidor es: %s"
+
+msgid "Too much identify attempts for this nick. Try in 1 hour."
+msgstr "Demasiados intentos de autenticacion para este nick. Intentalo de nuevo en 1 hora."
+
+msgid "The entrance is only allowed to WebChat users."
+msgstr "Solo se permite la entrada a usuarios conectados a traves de WebChat."
+
+msgid "The exception already exists."
+msgstr "La excepcion ya existe."
+
+msgid "EXCEPTION %s inserted by nick: %s."
+msgstr "EXCEPTION %s insertada por el nick %s."
+
+msgid "There is not EXCEPTION with such IP."
+msgstr "No hay ningun EXCEPTION para esa IP."
+
+msgid "EXCEPTION %s deleted by nick: %s."
+msgstr "EXCEPTION %s borrada por el nick %s."
+
+msgid "There is no EXCEPTIONS."
+msgstr "No hay EXCEPTIONS."
+
+msgid "Incorrect EXCEPTION ( only allowed: clon, dnsbl, channel, geoip )"
+msgstr "EXCEPTION incorrecto ( solo se permite: clon, dnsbl, channel, geoip )"
+
+msgid "Incorrect EXCEPTION ( the parameter must be a number )"
+msgstr "EXCEPTION incorrecto ( el parametro debe ser un numero )"
+
+msgid "\002%s\002 added by %s option: %s value: %s since: %s"
+msgstr "\002%s\002 exception por %s opcion: %s valor: %s desde: %s"
+
+msgid "You can not connect from your country."
+msgstr "No puedes conectar desde tu pais."
+
+msgid "The entrance is only allowed to accessed users."
+msgstr "La entrada solo esta permitida a usuarios con acceso."
+
+msgid "The entrance is not allowed to users from your country."
+msgstr "La entrada no esta permitida a usuarios de tu Pais."
+
+msgid "There is no help for that command."
+msgstr "No existe ayuda para ese comando."
+
+msgid "This command is only available to Services Root."
+msgstr "Este comando solo está disponible para Services Root."
+
+msgid "The nick is registered, you must give the password to use it: /nick %s:password"
+msgstr "El nick está registrado, tienes que indicar la contraseña para usarlo: /nick %s:contraseña"
+
+msgid "You need to be an IRCop to use this command."
+msgstr "Necesitas ser IRCop para usar este comando."
+
+msgid "Syntax: SAREGISTER <nick> <password> <email>"
+msgstr "Sintaxis: SAREGISTER <nick> <contraseña> <email>"
+
+msgid "Syntax: SAREGISTER <#channel> [description]"
+msgstr "Sintaxis: SAREGISTER <#canal> [descripción]"
+
+msgid "The channel name is not valid."
+msgstr "El nombre del canal no es válido."
+
+msgid "Syntax: REGISTER <#channel> [description]"
+msgstr "Sintaxis: REGISTER <#canal> [descripción]"
+
+msgid "REGISTER is now handled by CReG: /cr REGISTER <#channel> [description]"
+msgstr "REGISTER ahora se hace desde CReG: /cr REGISTER <#canal> [descripción]"
+
+msgid "The nick %s does not have a vHost set."
+msgstr "El nick %s no tiene ninguna IP virtual asignada."
+
+msgid "The vHost %s is already in use."
+msgstr "La IP virtual %s ya está en uso."
+
+msgid "The vHost %s is not valid."
+msgstr "La IP virtual %s no es válida."
+
+msgid "The vHost %s is reserved."
+msgstr "La IP virtual %s está reservada."
+
+msgid "The vHost %s is valid and available."
+msgstr "La IP virtual %s es válida y está disponible."
+
+msgid "The vHost of %s has been removed."
+msgstr "La IP virtual de %s ha sido eliminada."
+
+msgid "The vHost of %s is now %s."
+msgstr "La IP virtual de %s es ahora %s."
+
+msgid "You can change your vHost again in %d h %d min."
+msgstr "Podrás cambiar tu IP virtual de nuevo dentro de %d h %d min."
+
+msgid "Your vHost has been removed."
+msgstr "Tu IP virtual ha sido eliminada."
+
+msgid "Your vHost is already %s."
+msgstr "Tu IP virtual ya es %s."
+
+msgid "Your vHost is now: %s"
+msgstr "Tu IP virtual es ahora: %s"
+
+msgid "%s of the nick %s has been changed."
+msgstr "Se ha cambiado %s del nick %s."
+
+msgid "Syntax: SASET <PASSWORD|EMAIL|URL|NOEXPIRE> <nick> <value>"
+msgstr "Sintaxis: SASET <PASSWORD|EMAIL|URL|NOEXPIRE> <nick> <valor>"
+
+msgid "The change cannot be made. Contact with an iRCop."
+msgstr "No se ha podido hacer el cambio. Contacta con un iRCop."
+
+msgid "You cannot modify a nick of equal or higher rank."
+msgstr "No puedes modificar un nick de rango igual o superior al tuyo."
+
+msgid "The nick %s is already suspended."
+msgstr "El nick %s ya está suspendido."
+
+msgid "The nick %s is not suspended."
+msgstr "El nick %s no está suspendido."
+
+msgid "There are no suspended nicks."
+msgstr "No hay nicks suspendidos."
+
+msgid "Suspension removed."
+msgstr "Suspensión eliminada."
+
+msgid "Syntax: SUSPEND <add|del|list> [nick] [reason]"
+msgstr "Sintaxis: SUSPEND <add|del|list> [nick] [motivo]"
+
+msgid "%s by %s. Reason: %s"
+msgstr "%s por %s. Motivo: %s"
+
+msgid "The nick %s is suspended."
+msgstr "El nick %s está suspendido."
+
+msgid "You cannot suspend a nick of equal or higher rank."
+msgstr "No puedes suspender un nick de rango igual o superior al tuyo."
+
+
+msgid "Nickname %s try to make SPAM into AWAY."
+msgstr "El nick %s intenta hacer SPAM en el AWAY."
+
+msgid "Your away message contains SPAM."
+msgstr "Tu mensaje de away contiene SPAM."
+
+msgid "The available modes are: flood, onlyreg, autovoice, moderated, onlysecure, nonickchange, onlyweb, country, onlyaccess"
+msgstr "Los modos disponibles son: flood, onlyreg, autovoice, moderated, onlysecure, nonickchange, onlyweb, country, onlyaccess"
+
+msgid "vHost %s set to nick %s by %s."
+msgstr "vHost %s asignado al nick %s por %s."
+
+msgid "vHost of nick %s removed by %s."
+msgstr "vHost del nick %s eliminado por %s."
+
+msgid "End of banned."
+msgstr "Fin de baneados."
+
+msgid "MaxBans has reached."
+msgstr "Se ha alcanzado el máximo de bans."
+
+msgid "The nick has protections enabled."
+msgstr "El nick tiene las protecciones activas."
+
+msgid "You cannot change the modes of another user."
+msgstr "No puedes cambiar los modos de otro usuario."
+
+msgid "Unknown user mode, or one you cannot change."
+msgstr "Modo de usuario desconocido o que no puedes cambiar."
+
+msgid "Reserved NickName."
+msgstr "Nick reservado."
+
+msgid "The nick %s does not accept private messages."
+msgstr "El nick %s no acepta mensajes privados."
+
+msgid "The nick %s only accepts messages from registered nicks."
+msgstr "El nick %s solo acepta mensajes de nicks registrados."
+
+msgid "Message to nick %s contains colours."
+msgstr "El mensaje al nick %s contiene colores."
+
+msgid "Your staff rank does not allow this command."
+msgstr "Tu rango de staff no permite este comando."
+
+msgid "The TGLINE already exists."
+msgstr "El TGLINE ya existe."
+
+msgid "The TGLINE contains non-valid characters."
+msgstr "El TGLINE contiene caracteres no válidos."
+
+msgid "The time is wrong."
+msgstr "El tiempo no es válido."
+
+msgid "There is not TGLINE with this IP."
+msgstr "No hay ningún TGLINE con esta IP."
+
+msgid "The TGLINE has been removed."
+msgstr "El TGLINE ha sido eliminado."
+
+msgid "There is no TGLINES."
+msgstr "No hay TGLINEs."
+
+msgid "\002%s\002 by %s. Expires on: %s. Reason: %s"
+msgstr "\002%s\002 por %s. Caduca el: %s. Motivo: %s"
+
+msgid "The nick %s has been KILLed by %s."
+msgstr "El nick %s ha sido desconectado con KILL por %s."
+
+msgid "Invalid rank. Use PREOPER, OPER or ADMIN."
+msgstr "Rango no válido. Usa PREOPER, OPER o ADMIN."
+
+msgid "You cannot remove staff of your own rank or higher."
+msgstr "No puedes quitar a staff de tu mismo rango o superior."
+
+msgid "\002%s\002 (%s) added by %s since: %s"
+msgstr "\002%s\002 (%s) añadido por %s desde: %s"
+
+msgid "The nick is already in the staff or bot list."
+msgstr "El nick ya figura en el staff o en la lista de bots."
+
+msgid "BOT %s inserted by nick: %s."
+msgstr "BOT %s añadido por el nick: %s."
+
+msgid "There is no bot with that nick."
+msgstr "No hay ningún bot con ese nick."
+
+msgid "BOT %s deleted by nick: %s."
+msgstr "BOT %s eliminado por el nick: %s."
+
+msgid "There are no official bots."
+msgstr "No hay bots oficiales."
+
+msgid "\002%s\002 added by %s since: %s"
+msgstr "\002%s\002 añadido por %s desde: %s"
+
+msgid "Syntax: BOT <add|del|list> [nick]"
+msgstr "Sintaxis: BOT <add|del|list> [nick]"
+
+msgid "That IP is already shunned (SHUN)."
+msgstr "Esa IP ya está silenciada (SHUN)."
+
+msgid "There is no SHUN for that IP."
+msgstr "No hay ningún SHUN con esa IP."
+
+msgid "SHUN removed."
+msgstr "SHUN eliminado."
+
+msgid "There are no SHUNs."
+msgstr "No hay SHUNs."
+
+msgid "Syntax: SHUN <add|del|list> [ip|nick] [reason]"
+msgstr "Sintaxis: SHUN <add|del|list> [ip|nick] [motivo]"
+
+msgid "Syntax: SHUN +<nick|ip> <reason> | SHUN -<nick|ip> | SHUN LIST"
+msgstr "Sintaxis: SHUN +<nick|ip> <motivo> | SHUN -<nick|ip> | SHUN LIST"
+
+msgid "The nick has been released."
+msgstr "El nick ha sido liberado."
+
+msgid "The nick isn't in BruteForce lists."
+msgstr "El nick no está en las listas de BruteForce."
+
+msgid "The user is already on this channel."
+msgstr "El usuario ya está en este canal."
+
+msgid "You were forced to join %s."
+msgstr "Has sido forzado a entrar en %s."
+
+msgid "SAMODE: %s sets %s %s."
+msgstr "SAMODE: %s pone %s %s."
+
+msgid "You can only change the nick of users connected to this server."
+msgstr "Solo puedes cambiar el nick de usuarios conectados a este servidor."
+
+msgid "That nick is reserved for services."
+msgstr "Ese nick está reservado a los servicios."
+
+msgid "The nick %s is registered, it cannot be forced."
+msgstr "El nick %s está registrado, no se puede forzar."
+
+msgid "SANICK: %s changes nick of %s to %s."
+msgstr "SANICK: %s cambia el nick de %s a %s."
+
+msgid "An administrator has changed your nick."
+msgstr "Un administrador ha cambiado tu nick."
+
+msgid "The user is not into the channel."
+msgstr "El usuario no está en el canal."
+
+msgid "You were forced to exit %s."
+msgstr "Has sido forzado a salir de %s."
+
+msgid "SAUMODE: %s sets %s on %s."
+msgstr "SAUMODE: %s pone %s a %s."
+
+msgid "Modes %s applied to %s."
+msgstr "Modos %s aplicados a %s."
+
+msgid "Nickname %s try to make SPAM into the topic of channel: %s"
+msgstr "El nick %s intenta hacer SPAM en el topic del canal: %s"
+
+msgid "The topic of channel %s contains SPAM."
+msgstr "El topic del canal %s contiene SPAM."
+
+msgid "This is an official network roBOT."
+msgstr "Es un roBOT oficial de la red."
+
+msgid "This is an operator with protections enabled."
+msgstr "Es un operador con las protecciones activas."
+
+msgid "This nick has the Docking service enabled."
+msgstr "Tiene activo el servicio de Docking."
+
+msgid "You are Timed G-Lined. Reason: %s"
+msgstr "Tienes un G-Line temporal. Motivo: %s"
+
+msgid "Problem loading modules. ircd stopped"
+msgstr "Problema al cargar los módulos. El ircd se ha detenido"
+
+msgid "Unloaded %d modules. Loaded %d modules."
+msgstr "Descargados %d módulos. Cargados %d módulos."
+
+msgid "The channel had no operators, so %s has been given operator status (ChanFix)."
+msgstr "El canal no tenía operadores, así que %s ha recibido el estatus de operador (ChanFix)."
+
+msgid "Syntax: FIX <#channel> | INFO <#channel> | LIST [pattern] | MARK <#channel> <ON|OFF> [note] | NOFIX <#channel> <ON|OFF> [reason]"
+msgstr "Sintaxis: FIX <#canal> | INFO <#canal> | LIST [patrón] | MARK <#canal> <ON|OFF> [nota] | NOFIX <#canal> <ON|OFF> [motivo]"
+
+msgid "Syntax: FIX <#channel>"
+msgstr "Sintaxis: FIX <#canal>"
+
+msgid "Syntax: INFO <#channel>"
+msgstr "Sintaxis: INFO <#canal>"
+
+msgid "Syntax: MARK <#channel> <ON|OFF> [note]"
+msgstr "Sintaxis: MARK <#canal> <ON|OFF> [nota]"
+
+msgid "Syntax: NOFIX <#channel> <ON|OFF> [reason]"
+msgstr "Sintaxis: NOFIX <#canal> <ON|OFF> [motivo]"
+
+msgid "There are no channels with NOFIX or MARK."
+msgstr "No hay canales con NOFIX o MARK."
+
+msgid "End of list. %d channels."
+msgstr "Fin de la lista. %d canales."
+
+msgid "Information on %s:"
+msgstr "Información sobre %s:"
+
+msgid "The channel does not exist right now."
+msgstr "El canal no existe ahora mismo."
+
+msgid "Users: %d, operators: %d, halfops: %d."
+msgstr "Usuarios: %d, operadores: %d, halfops: %d."
+
+msgid "The channel is registered: ChanFix does not handle it."
+msgstr "El canal está registrado: ChanFix no lo gestiona."
+
+msgid "Without operators since: %s."
+msgstr "Sin operadores desde: %s."
+
+msgid "The channel has no operators."
+msgstr "El canal no tiene operadores."
+
+msgid "NOFIX: set by %s on %s. Reason: %s"
+msgstr "NOFIX: puesto por %s el %s. Motivo: %s"
+
+msgid "MARK: set by %s on %s. Note: %s"
+msgstr "MARK: puesta por %s el %s. Nota: %s"
+
+msgid "Automatic fix: enabled (wait: %d seconds)."
+msgstr "Arreglo automático: activado (espera: %d segundos)."
+
+msgid "Automatic fix: disabled."
+msgstr "Arreglo automático: desactivado."
+
+msgid "The channel %s does not exist."
+msgstr "El canal %s no existe."
+
+msgid "The channel %s is registered: ChanFix does not handle it."
+msgstr "El canal %s está registrado: ChanFix no lo gestiona."
+
+msgid "The channel %s has NOFIX set."
+msgstr "El canal %s tiene NOFIX."
+
+msgid "The channel %s still has operators."
+msgstr "El canal %s todavía tiene operadores."
+
+msgid "Nobody in %s can be given operator status."
+msgstr "Nadie en %s puede recibir el estatus de operador."
+
+msgid "%s has been given operator status in %s."
+msgstr "%s ha recibido el estatus de operador en %s."
+
+msgid "A note is needed."
+msgstr "Hace falta una nota."
+
+msgid "A reason is needed."
+msgstr "Hace falta un motivo."
+
+msgid "The text contains non-valid characters."
+msgstr "El texto contiene caracteres no válidos."
+
+msgid "MARK set on %s."
+msgstr "MARK puesta en %s."
+
+msgid "MARK removed from %s."
+msgstr "MARK quitada de %s."
+
+msgid "NOFIX set on %s."
+msgstr "NOFIX puesto en %s."
+
+msgid "NOFIX removed from %s."
+msgstr "NOFIX quitado de %s."
+
+
+
+
+msgid "%s is already marked as NOEXPIRE."
+msgstr "%s ya está marcado como NOEXPIRE."
+
+msgid "%s is not marked as NOEXPIRE."
+msgstr "%s no está marcado como NOEXPIRE."
+
+msgid "%s will not expire."
+msgstr "%s ya no caducará."
+
+msgid "%s can expire again."
+msgstr "%s vuelve a poder caducar."
+
+msgid "Syntax: SET NOEXPIRE <ON|OFF>"
+msgstr "Sintaxis: SET NOEXPIRE <ON|OFF>"
+
+
+msgid "Information on channel %s:"
+msgstr "Información del canal %s:"
+
+msgid "Status: Registered"
+msgstr "Estado: Registrado"
+
+msgid "Status: Not registered"
+msgstr "Estado: No registrado"
+
+msgid "Founder: %s"
+msgstr "Fundador: %s"
+
+msgid "Description: %s"
+msgstr "Descripción: %s"
+
+msgid "Registered: %s"
+msgstr "Registrado: %s"
+
+msgid "Last used: %s"
+msgstr "Último uso: %s"
+
+msgid "Expires on: %s"
+msgstr "Expira el: %s"
+
+msgid "Expires: never (NOEXPIRE)"
+msgstr "Expira: nunca (NOEXPIRE)"
+
+msgid "Last topic: %s"
+msgstr "Último tópico: %s"
+
+msgid "Options:"
+msgstr "Opciones:"
+
+msgid "Activated"
+msgstr "Activado"
+
+msgid "Deactivated"
+msgstr "Desactivado"
+
+msgid "Locked modes: %s"
+msgstr "Modos bloqueados: %s"
+
+msgid "End of the information on channel %s."
+msgstr "Fin de la información del canal %s."
+
+msgid "Information on nick %s:"
+msgstr "Información del nick %s:"
+
+msgid "Status: Active"
+msgstr "Estado: Activo"
+
+msgid "Status: Suspended"
+msgstr "Estado: Suspendido"
+
+msgid "Registration date: %s"
+msgstr "Fecha de registro: %s"
+
+msgid "The nick is connected now. You can get more information with /WHOIS %s"
+msgstr "Está conectado ahora. Puedes obtener más información de él escribiendo /WHOIS %s"
+
+msgid "Last seen: %s"
+msgstr "Última vez visto: %s"
+
+msgid "Earliest expiration date: %s"
+msgstr "Fecha mínima de expiración: %s"
+
+msgid "E-mail: %s"
+msgstr "Correo electrónico: %s"
+
+msgid "Web: %s"
+msgstr "Web: %s"
+
+msgid "Virtual host: %s"
+msgstr "Host virtual: %s"
+
+msgid "End of the information."
+msgstr "Fin de la información."
+
+msgid "Syntax: SET <#channel> <NOEXPIRE|TOPICLOCK|SECURE|SECUREOPS|SECUREVOICES> <ON|OFF>"
+msgstr "Sintaxis: SET <#canal> <NOEXPIRE|TOPICLOCK|SECURE|SECUREOPS|SECUREVOICES> <ON|OFF>"
+
+msgid "Only an IRCop can change NOEXPIRE."
+msgstr "Solo un IRCop puede cambiar NOEXPIRE."
+
+msgid "You need to be the founder or SOP of the channel to change this option."
+msgstr "Tienes que ser el fundador o SOP del canal para cambiar esta opción."
+
+msgid "The option %s of %s is now enabled."
+msgstr "La opción %s de %s está ahora activada."
+
+msgid "The option %s of %s is now disabled."
+msgstr "La opción %s de %s está ahora desactivada."
+
+
+msgid "The nick %s cannot be opped in %s (SECUREOPS)."
+msgstr "El nick %s no puede recibir @ en %s (SECUREOPS)."
+
+msgid "The nick %s cannot be voiced in %s (SECUREVOICES)."
+msgstr "El nick %s no puede recibir + en %s (SECUREVOICES)."
+
+msgid "The topic of %s is locked (TOPICLOCK). Use /msg CHaN TOPIC."
+msgstr "El topic de %s está bloqueado (TOPICLOCK). Usa /msg CHaN TOPIC."
+
+msgid "Unknown command %s. Type /msg %s HELP for the list of commands."
+msgstr "Comando desconocido %s. Escribe /msg %s HELP para ver la lista de comandos."
+
+msgid "The channel %s is not open."
+msgstr "El canal %s no está abierto."
+
+msgid "%d ban(s) affecting you have been removed from %s."
+msgstr "Se han quitado %d ban(s) que te afectaban en %s."
+
+msgid "There are no bans affecting you in %s."
+msgstr "No hay bans que te afecten en %s."
+
+msgid "You are already in %s."
+msgstr "Ya estás en %s."
+
+msgid "You have been invited to %s."
+msgstr "Se te ha invitado a %s."
+
+msgid "The founder cannot remove its own access. Use TRANSFER."
+msgstr "El fundador no puede quitarse su propio acceso. Usa TRANSFER."
+
+msgid "You are not in the access list of %s."
+msgstr "No estás en la lista de acceso de %s."
+
+msgid "Your access to %s has been removed."
+msgstr "Se ha quitado tu acceso a %s."
+
+msgid "Syntax: CLEAR <#channel> <MODES|BANS|OPS|HALFOPS|VOICES|USERS|TOPIC>"
+msgstr "Sintaxis: CLEAR <#canal> <MODES|BANS|OPS|HALFOPS|VOICES|USERS|TOPIC>"
+
+msgid "%s has been cleared in %s."
+msgstr "Se ha limpiado %s en %s."
+
+msgid "More options: KEEPTOPIC DEFTOPIC PRIVATE SECUREHALFOPS DEBUG AUTOLIMIT <ON|OFF>; DESC URL EMAIL ENTRYMSG SUCCESSOR [value]; MLOCK [+modes-modes [parameters]]"
+msgstr "Más opciones: KEEPTOPIC DEFTOPIC PRIVATE SECUREHALFOPS DEBUG AUTOLIMIT <ON|OFF>; DESC URL EMAIL ENTRYMSG SUCCESSOR [valor]; MLOCK [+modos-modos [parámetros]]"
+
+msgid "Only the founder can change the successor."
+msgstr "Solo el fundador puede cambiar el sucesor."
+
+msgid "The value contains invalid characters."
+msgstr "El valor contiene caracteres no válidos."
+
+msgid "The option %s of %s has been removed."
+msgstr "La opción %s de %s se ha borrado."
+
+msgid "The value is too long."
+msgstr "El valor es demasiado largo."
+
+msgid "The URL is not valid."
+msgstr "La URL no es válida."
+
+msgid "The founder cannot be the successor."
+msgstr "El fundador no puede ser su propio sucesor."
+
+msgid "The option %s of %s has been changed."
+msgstr "La opción %s de %s se ha cambiado."
+
+msgid "The nick %s cannot be halfopped in %s (SECUREHALFOPS)."
+msgstr "El nick %s no puede recibir %% en %s (SECUREHALFOPS)."
+
+msgid "Successor: %s"
+msgstr "Sucesor: %s"
+
+msgid "URL: %s"
+msgstr "URL: %s"
+
+msgid "Entry message: %s"
+msgstr "Mensaje de entrada: %s"
+
+msgid "The channel %s is suspended."
+msgstr "El canal %s está suspendido."
+
+msgid "Status: Forbidden"
+msgstr "Estado: Prohibido"
+
+msgid "Reason: %s"
+msgstr "Motivo: %s"
+
+msgid "Suspended by %s on %s"
+msgstr "Suspendido por %s el %s"
+
+msgid "Suspended channels:"
+msgstr "Canales suspendidos:"
+
+msgid "Forbidden channels:"
+msgstr "Canales prohibidos:"
+
+msgid "End of the list (%d)."
+msgstr "Fin de la lista (%d)."
+
+msgid "Syntax: SUSPEND|FORBID <#channel> <reason>"
+msgstr "Sintaxis: SUSPEND|FORBID <#canal> <motivo>"
+
+msgid "Syntax: UNSUSPEND|UNFORBID <#channel>"
+msgstr "Sintaxis: UNSUSPEND|UNFORBID <#canal>"
+
+msgid "The channel %s is already suspended."
+msgstr "El canal %s ya está suspendido."
+
+msgid "The channel %s has been suspended."
+msgstr "El canal %s ha sido suspendido."
+
+msgid "The channel %s is not suspended."
+msgstr "El canal %s no está suspendido."
+
+msgid "The channel %s is no longer suspended."
+msgstr "El canal %s ya no está suspendido."
+
+msgid "The channel %s is already forbidden."
+msgstr "El canal %s ya está prohibido."
+
+msgid "The channel %s has been forbidden."
+msgstr "El canal %s ha sido prohibido."
+
+msgid "The channel %s is not forbidden."
+msgstr "El canal %s no está prohibido."
+
+msgid "The channel %s is no longer forbidden."
+msgstr "El canal %s ya no está prohibido."
+
+msgid "The channel %s is forbidden: %s"
+msgstr "El canal %s está prohibido: %s"
+
+msgid "The channel %s is forbidden and cannot be registered."
+msgstr "El canal %s está prohibido y no se puede registrar."
+
+msgid "Syntax: LEVELS <#channel> <SET <option> <VOP|HOP|AOP|SOP|FOUNDER>|LIST|RESET [option]>"
+msgstr "Sintaxis: LEVELS <#canal> <SET <opción> <VOP|HOP|AOP|SOP|FOUNDER>|LIST|RESET [opción]>"
+
+msgid "Access levels of %s:"
+msgstr "Niveles de acceso de %s:"
+
+msgid "End of the levels of %s. (* = changed)"
+msgstr "Fin de los niveles de %s. (* = cambiado)"
+
+msgid "The levels of %s have been reset."
+msgstr "Los niveles de %s se han restablecido."
+
+msgid "The level %s of %s has been reset."
+msgstr "El nivel %s de %s se ha restablecido."
+
+msgid "Unknown option %s."
+msgstr "Opción %s desconocida."
+
+msgid "The level %s of %s is now %s."
+msgstr "El nivel %s de %s ahora es %s."
+
+msgid "Syntax: STATUS <nick>"
+msgstr "Sintaxis: STATUS <nick>"
+
+msgid "Syntax: VERIFY <nick>"
+msgstr "Sintaxis: VERIFY <nick>"
+
+msgid "STATUS %s %d (%s)"
+msgstr "STATUS %s %d (%s)"
+
+msgid "Not connected"
+msgstr "No conectado"
+
+msgid "Connected, not registered"
+msgstr "Conectado, no registrado"
+
+msgid "Connected, not identified"
+msgstr "Conectado, no identificado"
+
+msgid "Suspended"
+msgstr "Suspendido"
+
+msgid "Identified"
+msgstr "Identificado"
+
+msgid "%s is a %s of the network."
+msgstr "%s es un %s de la red."
+
+msgid "%s is not a representative of the network."
+msgstr "%s no es un representante de la red."
+
+msgid "Pre-Operator"
+msgstr "Pre-Operador"
+
+msgid "Operator"
+msgstr "Operador"
+
+msgid "Admin"
+msgstr "Administrador"
+
+msgid "ROOT"
+msgstr "ROOT"
+
+msgid "Syntax: LIST <pattern>"
+msgstr "Sintaxis: LIST <patrón>"
+
+msgid "The pattern contains no valid characters."
+msgstr "El patrón contiene caracteres no válidos."
+
+msgid "Nicks matching %s:"
+msgstr "Nicks que coinciden con %s:"
+
+msgid "End of the list, %d/%d entries shown."
+msgstr "Fin de la lista, %d/%d entradas mostradas."
+
+msgid "Syntax: FORBID <nick> <reason>"
+msgstr "Sintaxis: FORBID <nick> <motivo>"
+
+msgid "Syntax: UNFORBID <nick>"
+msgstr "Sintaxis: UNFORBID <nick>"
+
+msgid "Forbidden nicks:"
+msgstr "Nicks prohibidos:"
+
+msgid "The nick %s is forbidden: %s"
+msgstr "El nick %s está prohibido: %s"
+
+msgid "The nick %s is already forbidden."
+msgstr "El nick %s ya está prohibido."
+
+msgid "The nick %s is not forbidden."
+msgstr "El nick %s no está prohibido."
+
+msgid "The nick %s has been forbidden."
+msgstr "El nick %s ha sido prohibido."
+
+msgid "The nick %s is no longer forbidden."
+msgstr "El nick %s ya no está prohibido."
+
+msgid "You cannot forbid a nick of equal or higher rank."
+msgstr "No puedes prohibir un nick de rango igual o superior al tuyo."
+
+msgid "The nick %s is founder of channels. Transfer or drop them first."
+msgstr "El nick %s es fundador de canales. Transfiérelos o bórralos antes."
+
+msgid "Syntax: MARCA <nick> <text>"
+msgstr "Sintaxis: MARCA <nick> <texto>"
+
+msgid "Syntax: MARCADEL <nick> <number|ALL>"
+msgstr "Sintaxis: MARCADEL <nick> <número|ALL>"
+
+msgid "The nick %s has too many marks."
+msgstr "El nick %s tiene demasiadas marcas."
+
+msgid "A mark has been added to %s."
+msgstr "Se ha añadido una marca a %s."
+
+msgid "The mark %d of %s does not exist."
+msgstr "La marca %d de %s no existe."
+
+msgid "The mark has been deleted from %s."
+msgstr "Se ha borrado la marca de %s."
+
+msgid "All marks of %s have been deleted."
+msgstr "Se han borrado todas las marcas de %s."
+
+msgid "Marks of %s:"
+msgstr "Marcas de %s:"
+
+msgid "Syntax: SWHOIS <nick> [text]"
+msgstr "Sintaxis: SWHOIS <nick> [texto]"
+
+msgid "Syntax: SET <PRIVATE|QUIT|FIRMA|TLF|NOEXPIRE> <value>"
+msgstr "Sintaxis: SET <PRIVATE|QUIT|FIRMA|TLF|NOEXPIRE> <valor>"
+
+msgid "Syntax: SET %s <ON|OFF>"
+msgstr "Sintaxis: SET %s <ON|OFF>"
+
+msgid "The value contains no valid characters."
+msgstr "El valor contiene caracteres no válidos."
+
+msgid "The phone number seems to be wrong."
+msgstr "El teléfono parece incorrecto."
+
+msgid "%s of the nick %s is now enabled."
+msgstr "%s del nick %s está ahora activado."
+
+msgid "%s of the nick %s is now disabled."
+msgstr "%s del nick %s está ahora desactivado."
+
+msgid "%s of the nick %s has been deleted."
+msgstr "%s del nick %s ha sido borrado."
+
+msgid "Syntax: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <value>"
+msgstr "Sintaxis: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>"
+
+msgid "The nick %s has PRIVATE enabled and its information is hidden."
+msgstr "El nick %s tiene PRIVATE activado y su información está oculta."
+
+msgid "Signature: %s"
+msgstr "Firma: %s"
+
+msgid "Phone: %s"
+msgstr "Teléfono: %s"
+
+msgid "Last quit message: %s"
+msgstr "Último mensaje de salida: %s"
+
+msgid "%s has no memos."
+msgstr "%s no tiene memos."
+
+msgid "%s has no new memos."
+msgstr "%s no tiene memos nuevos."
+
+msgid "All the memos of %s have been deleted."
+msgstr "Se han borrado todos los memos de %s."
+
+msgid "Memo %d from %s (%s):"
+msgstr "Memo %d de %s (%s):"
+
+msgid "Memo notifications set to %s."
+msgstr "Los avisos de memos ahora están en %s."
+
+msgid "Memo sent to %s."
+msgstr "Memo enviado a %s."
+
+msgid "Memos of %s:"
+msgstr "Memos de %s:"
+
+msgid "Nicks that cannot send you memos:"
+msgstr "Nicks que no pueden enviarte memos:"
+
+msgid "Please wait %d seconds before using SEND again."
+msgstr "Espera %d segundos antes de usar SEND de nuevo."
+
+msgid "Syntax: DEL [#channel] <number|ALL>"
+msgstr "Sintaxis: DEL [#canal] <número|ALL>"
+
+msgid "Syntax: NOMEMOS <ADD|DEL|LIST> [nick]"
+msgstr "Sintaxis: NOMEMOS <ADD|DEL|LIST> [nick]"
+
+msgid "Syntax: READ [#channel] <number|NEW>"
+msgstr "Sintaxis: READ [#canal] <número|NEW>"
+
+msgid "Syntax: SEND <nick|#channel> <text>"
+msgstr "Sintaxis: SEND <nick|#canal> <texto>"
+
+msgid "Syntax: SET NOTIFY <ON|LOGON|NEW|OFF>"
+msgstr "Sintaxis: SET NOTIFY <ON|LOGON|NEW|OFF>"
+
+msgid "The channel %s cannot receive more memos."
+msgstr "El canal %s no puede recibir más memos."
+
+msgid "The channel %s has %d new memos."
+msgstr "El canal %s tiene %d memos nuevos."
+
+msgid "The memo %d does not exist."
+msgstr "El memo %d no existe."
+
+msgid "The memo %d has been deleted."
+msgstr "El memo %d ha sido borrado."
+
+msgid "The memo contains no valid characters."
+msgstr "El memo contiene caracteres no válidos."
+
+msgid "The memo is too long (maximum %d characters)."
+msgstr "El memo es demasiado largo (máximo %d caracteres)."
+
+msgid "The nick %s can no longer send you memos."
+msgstr "El nick %s ya no puede enviarte memos."
+
+msgid "The nick %s can send you memos again."
+msgstr "El nick %s puede volver a enviarte memos."
+
+msgid "The nick %s cannot receive more memos."
+msgstr "El nick %s no puede recibir más memos."
+
+msgid "The nick %s does not accept memos."
+msgstr "El nick %s no acepta memos."
+
+msgid "The nick %s does not want to receive memos from you."
+msgstr "El nick %s no quiere recibir memos tuyos."
+
+msgid "The nick %s is already in your list."
+msgstr "El nick %s ya está en tu lista."
+
+msgid "The nick %s is not in your list."
+msgstr "El nick %s no está en tu lista."
+
+msgid "There is a new memo for the channel %s from %s."
+msgstr "Hay un memo nuevo para el canal %s de %s."
+
+msgid "Type /msg %s LIST %s NEW to see them."
+msgstr "Escribe /msg %s LIST %s NEW para verlos."
+
+msgid "Type /msg %s LIST NEW to see them."
+msgstr "Escribe /msg %s LIST NEW para verlos."
+
+msgid "Unread"
+msgstr "No leído"
+
+msgid "You have %d new memos."
+msgstr "Tienes %d memos nuevos."
+
+msgid "You have a new memo from %s. Number %d."
+msgstr "Tienes un memo nuevo de %s. Número %d."
+
+msgid "Your list is full."
+msgstr "Tu lista está llena."
+
+msgid "Syntax: SILENCE [+|-]<nick|mask>"
+msgstr "Sintaxis: SILENCE [+|-]<nick|máscara>"
+
+msgid "The silence mask is not valid."
+msgstr "La máscara no es válida."
+
+msgid "Your silence list is full."
+msgstr "Tu lista de silencio está llena."
+
+msgid "End of Silence List"
+msgstr "Fin de la lista de silencio"
+
+msgid "Syntax: WHOWAS <nick> [count]"
+msgstr "Sintaxis: WHOWAS <nick> [cantidad]"
+
+msgid "There was no such nickname"
+msgstr "No hay ningún nick con ese nombre en el historial"
+
+msgid "End of WHOWAS"
+msgstr "Fin de WHOWAS"
+
+msgid "Syntax: SETNAME <new real name>"
+msgstr "Sintaxis: SETNAME <nuevo nombre real>"
+
+msgid "The real name is too long (maximum %d characters)."
+msgstr "El nombre real es demasiado largo (máximo %d caracteres)."
+
+msgid "The real name contains no valid characters."
+msgstr "El nombre real contiene caracteres no válidos."
+
+msgid "Your real name is now: %s"
+msgstr "Tu nombre real ahora es: %s"
+
+msgid "Syntax: ENFORCE <#channel>"
+msgstr "Sintaxis: ENFORCE <#canal>"
+
+msgid "ENFORCE: %d users have been kicked from %s."
+msgstr "ENFORCE: se ha expulsado a %d usuarios de %s."
+
+msgid "Syntax: SENDNEWPASS <nick>"
+msgstr "Sintaxis: SENDNEWPASS <nick>"
+
+msgid "SENDNEWPASS is not available: the mail service is not configured."
+msgstr "SENDNEWPASS no está disponible: el servicio de correo no está configurado."
+
+msgid "Please wait %d seconds before using SENDNEWPASS again."
+msgstr "Espera %d segundos antes de usar SENDNEWPASS de nuevo."
+
+msgid "If the nick %s is registered and has an e-mail address, a new password has been sent to it. It can take a few minutes."
+msgstr "Si el nick %s está registrado y tiene un e-mail, se le ha enviado una contraseña nueva. Puede tardar unos minutos."
+
+msgid "New password for your nick %s on %s"
+msgstr "Nueva contraseña para tu nick %s en %s"
+
+msgid "Hello,"
+msgstr "Hola,"
+
+msgid "Someone (%s) asked for a new password for the nick %s on %s."
+msgstr "Alguien (%s) ha pedido una contraseña nueva para el nick %s en %s."
+
+msgid "Your new password is: %s"
+msgstr "Tu contraseña nueva es: %s"
+
+msgid "Identify with it, and change it right away with: /msg %s PASSWORD <new password>"
+msgstr "Identifícate con ella y cámbiala enseguida con: /msg %s PASSWORD <contraseña nueva>"
+
+msgid "If you did not ask for this, someone else did, but only you can read this message. Your old password no longer works."
+msgstr "Si no lo has pedido tú, lo ha hecho otra persona, pero solo tú puedes leer este mensaje. Tu contraseña anterior ya no vale."
+
+msgid "The nick %s has no valid e-mail address."
+msgstr "El nick %s no tiene un e-mail válido."
+
+msgid "A new password was sent to %s a moment ago. Wait a few minutes."
+msgstr "Hace un momento se envió una contraseña nueva a %s. Espera unos minutos."
+
+msgid "An operator (%s) has requested a new password for the nick %s on %s."
+msgstr "Un operador (%s) ha pedido una contraseña nueva para el nick %s en %s."
+
+msgid "Your old password no longer works. If you did not ask for this, contact the network staff."
+msgstr "Tu contraseña anterior ya no vale. Si no lo has pedido tú, avisa al staff de la red."
+
+msgid "The mail queue is full or the address is not valid. Try again later."
+msgstr "La cola de correo está llena o la dirección no es válida. Inténtalo más tarde."
+
+msgid "A new password is being sent to the e-mail address of the nick %s."
+msgstr "Se está enviando una contraseña nueva al e-mail del nick %s."
+
+msgid "[%s] We have sent you a new password for the nick %s"
+msgstr "[%s] Te mandamos una nueva contraseña para el nick %s"
+
+msgid "Hello %s,"
+msgstr "Hola %s,"
+
+msgid "An operator (%s) has requested a new random password for your nick."
+msgstr "Un operador (%s) ha solicitado el envío de una nueva contraseña aleatoria para tu nick."
+
+msgid "Your nick details are:"
+msgstr "Los datos de tu nick son:"
+
+msgid "Nick: %s"
+msgstr "Nick: %s"
+
+msgid "Password: %s"
+msgstr "Contraseña: %s"
+
+msgid "To identify yourself:"
+msgstr "Para identificarte:"
+
+msgid "To change your password:"
+msgstr "Para cambiar la contraseña:"
+
+msgid "new_password"
+msgstr "nueva_contraseña"
+
+msgid "Please do not reply. This is an automatic message."
+msgstr "Por favor, no contestes. Este es un mensaje automático."
+
+msgid "The %s Team"
+msgstr "El Equipo de %s"
+
+msgid "If you have any questions, you can join the channel %s, where one of our operators will help you."
+msgstr "Para cualquier duda puedes dirigirte al canal %s, donde uno de nuestros operadores te atenderá."
+
+msgid "More information on our website:"
+msgstr "Para más información puedes visitar nuestra web:"
+
+msgid "Syntax: PERM <IP> <clones>"
+msgstr "Sintaxis: PERM <IP> <clones>"
+
+msgid "Syntax: ADD <IP> <clones> <time>"
+msgstr "Sintaxis: ADD <IP> <clones> <tiempo>"
+
+msgid "Syntax: EDIT <IP> <clones> <time>"
+msgstr "Sintaxis: EDIT <IP> <clones> <tiempo>"
+
+msgid "Syntax: RENEW <IP> <time>"
+msgstr "Sintaxis: RENEW <IP> <tiempo>"
+
+msgid "Syntax: DEL <IP>"
+msgstr "Sintaxis: DEL <IP>"
+
+msgid "The IP is not valid."
+msgstr "La IP no es válida."
+
+msgid "The number of clones is not valid."
+msgstr "El número de clones no es válido."
+
+msgid "The time is not valid. Use: 30d, 6m, 1y"
+msgstr "El tiempo no es válido. Usa: 30d, 6m, 1y"
+
+msgid "An iline for %s already exists. Use EDIT to change it or DEL to remove it first."
+msgstr "Ya existe una iline para %s. Usa EDIT para cambiarla o DEL para eliminarla primero."
+
+msgid "There is no iline for %s."
+msgstr "No existe iline para %s."
+
+msgid "Iline %s added for %s (%d clones)."
+msgstr "Iline %s añadida para %s (%d clones)."
+
+msgid "Iline for %s renewed until %s."
+msgstr "Iline de %s renovada hasta %s."
+
+msgid "Iline for %s edited (%d clones, until %s)."
+msgstr "Iline de %s editada (%d clones, hasta %s)."
+
+msgid "Iline for %s deleted."
+msgstr "Iline de %s eliminada."
+
+msgid "Iline information:"
+msgstr "Información de la iline:"
+
+msgid "IP: %s"
+msgstr "IP: %s"
+
+msgid "Clones: %d"
+msgstr "Clones: %d"
+
+msgid "Connected now: %d"
+msgstr "Conectados ahora: %d"
+
+msgid "Expiration: %s"
+msgstr "Expiración: %s"
+
+msgid "Permanent"
+msgstr "Permanente"
+
+msgid "Created by: %s"
+msgstr "Creada por: %s"
+
+msgid "You have no iline assigned. Use: INFO <IP>"
+msgstr "No tienes una iline asignada. Usa: INFO <IP>"
+
+msgid "List of active ilines:"
+msgstr "Lista de ilines activas:"
+
+msgid "There are no ilines."
+msgstr "No hay ilines."
+
+msgid "End of list. %d ilines."
+msgstr "Fin de la lista. %d ilines."
+
+msgid "Your iline for %s has expired and has been deleted."
+msgstr "Tu iline para %s ha caducado y ha sido eliminada."
+
+msgid "Incorrect EXCEPTION ( only allowed: dnsbl, channel, geoip )"
+msgstr "EXCEPTION incorrecta ( solo se permite: dnsbl, channel, geoip )"
+
+msgid "Syntax: PERM <IP> <clones> [nick]"
+msgstr "Sintaxis: PERM <IP> <clones> [nick]"
+
+msgid "Syntax: ADD <IP> <clones> <time> [nick]"
+msgstr "Sintaxis: ADD <IP> <clones> <tiempo> [nick]"
+
+msgid "Syntax: EDIT <IP> <clones> <time> [nick]"
+msgstr "Sintaxis: EDIT <IP> <clones> <tiempo> [nick]"
+
+msgid "Syntax: RENEW <IP> <time> [nick]"
+msgstr "Sintaxis: RENEW <IP> <tiempo> [nick]"
+
+msgid "The mail service is not configured, so no e-mail has been sent."
+msgstr "El servicio de correo no está configurado, así que no se ha enviado ningún e-mail."
+
+msgid "An e-mail is being sent to the nick %s."
+msgstr "Se está enviando un e-mail al nick %s."
+
+msgid "The iline (permit for extra connections) of your nick %s for the IP %s has been updated: limit of %d clones."
+msgstr "La iline (permiso de conexiones extra) de tu nick %s para la IP %s se ha modificado: límite de %d clones."
+
+msgid "An iline (permit for extra connections) has been granted to your nick %s for the IP %s, with a limit of %d clones."
+msgstr "Se ha concedido a tu nick %s una iline (permiso de conexiones extra) para la IP %s, con un límite de %d clones."
+
+msgid "This permit does not expire."
+msgstr "Este permiso no caduca."
+
+msgid "This permit expires on %s."
+msgstr "Este permiso caduca el %s."
+
+msgid "Any breach of the network rules will mean losing the service without prior notice."
+msgstr "Cualquier incumplimiento de las normas de la red supondrá la pérdida del servicio sin previo aviso."
+
+msgid "[%s] Your iline has been updated, nick %s"
+msgstr "[%s] Se ha modificado tu iline, nick %s"
+
+msgid "[%s] Clones granted for the nick %s"
+msgstr "[%s] Concesión de clones para el nick %s"
+
+msgid "Terms of use of the network:"
+msgstr "Condiciones de uso de la red:"
+
+msgid "Privacy policy:"
+msgstr "Política de privacidad:"
+
+msgid "Syntax: ADD <nick> <clones> <time> [IP]"
+msgstr "Sintaxis: ADD <nick> <clones> <tiempo> [IP]"
+
+msgid "Syntax: PERM <nick> <clones> [IP]"
+msgstr "Sintaxis: PERM <nick> <clones> [IP]"
+
+msgid "Syntax: EDIT <nick|IP> <clones> <time>"
+msgstr "Sintaxis: EDIT <nick|IP> <clones> <tiempo>"
+
+msgid "Syntax: RENEW <nick|IP> <time>"
+msgstr "Sintaxis: RENEW <nick|IP> <tiempo>"
+
+msgid "Syntax: DEL <nick|IP>"
+msgstr "Sintaxis: DEL <nick|IP>"
+
+msgid "The nick %s already has an iline. Use EDIT to change it or DEL to remove it first."
+msgstr "El nick %s ya tiene una iline. Usa EDIT para cambiarla o DEL para eliminarla primero."
+
+msgid "(not yet known)"
+msgstr "(aún no conocida)"
+
+msgid "The iline (permit for extra connections) of your nick %s has been updated: limit of %d clones."
+msgstr "La iline (permiso de conexiones extra) de tu nick %s se ha modificado: límite de %d clones."
+
+msgid "An iline (permit for extra connections) has been granted to your nick %s, with a limit of %d clones. It applies to the IP you connect from, once you identify to your nick."
+msgstr "Se ha concedido a tu nick %s una iline (permiso de conexiones extra), con un límite de %d clones. Se aplica a la IP desde la que te conectes, una vez te identifiques con tu nick."
+
+msgid "Syntax: %s <#channel>"
+msgstr "Sintaxis: %s <#canal>"
+
+msgid "Syntax: %s <#channel> <add|del|list> [nick]"
+msgstr "Sintaxis: %s <#canal> <add|del|list> [nick]"
+
+msgid "Syntax: %s <#channel> <nick>"
+msgstr "Sintaxis: %s <#canal> <nick>"
+
+msgid "Syntax: %s <ON|OFF>"
+msgstr "Sintaxis: %s <ON|OFF>"
+
+msgid "Syntax: ACTIVATE <virtual_ip>"
+msgstr "Sintaxis: ACTIVATE <ipvirtual>"
+
+msgid "Syntax: ADD <nick> <virtual_ip>"
+msgstr "Sintaxis: ADD <nick> <ipvirtual>"
+
+msgid "Syntax: AKICK <#channel> <add|del|list|enforce> [mask] [reason]"
+msgstr "Sintaxis: AKICK <#canal> <add|del|list|enforce> [máscara] [motivo]"
+
+msgid "Syntax: CHECK <virtual_ip>"
+msgstr "Sintaxis: CHECK <ipvirtual>"
+
+msgid "Syntax: DROP <#channel>"
+msgstr "Sintaxis: DROP <#canal>"
+
+msgid "Syntax: DROP <nick>"
+msgstr "Sintaxis: DROP <nick>"
+
+msgid "Syntax: DROP <nick|#channel>"
+msgstr "Sintaxis: DROP <nick|#canal>"
+
+msgid "Syntax: DROP <password>"
+msgstr "Sintaxis: DROP <contraseña>"
+
+msgid "Syntax: EMAIL <your@email.tld|OFF>"
+msgstr "Sintaxis: EMAIL <your@email.tld|OFF>"
+
+msgid "Syntax: EXCEPTIONS <add|del|list> [ip] [dnsbl|channel|geoip] [amount]"
+msgstr "Sintaxis: EXCEPTIONS <add|del|list> [ip] [dnsbl|channel|geoip] [amount]"
+
+msgid "Syntax: GLINE <add|del|list> [ip] [reason]"
+msgstr "Sintaxis: GLINE <add|del|list> [ip] [motivo]"
+
+msgid "Syntax: KEY <#channel> <key|OFF>"
+msgstr "Sintaxis: KEY <#canal> <clave|OFF>"
+
+msgid "Syntax: KILL <nick>"
+msgstr "Sintaxis: KILL <nick>"
+
+msgid "Syntax: LANG <language>"
+msgstr "Sintaxis: LANG <idioma>"
+
+msgid "Syntax: MODE <#channel> <+mode|-mode>"
+msgstr "Sintaxis: MODE <#canal> <+mode|-mode>"
+
+msgid "Syntax: OPER <add|del|list> [nick] [preoper|oper|admin]"
+msgstr "Sintaxis: OPER <add|del|list> [nick] [preoper|oper|admin]"
+
+msgid "Syntax: PASSWORD <new_password>"
+msgstr "Sintaxis: PASSWORD <nueva_contraseña>"
+
+msgid "Syntax: REGISTER <password>"
+msgstr "Sintaxis: REGISTER <contraseña>"
+
+msgid "Syntax: SET <#channel> <option> <value>"
+msgstr "Sintaxis: SET <#canal> <opción> <valor>"
+
+msgid "Syntax: SETPASS <nick> <password>"
+msgstr "Sintaxis: SETPASS <nick> <contraseña>"
+
+msgid "Syntax: SPAM <add|del|list> [mask] [CPNEAT] [reason]"
+msgstr "Sintaxis: SPAM <add|del|list> [máscara] [CPNEAT] [motivo]"
+
+msgid "Syntax: TGLINE <add|del|list> [ip] [time] [reason]"
+msgstr "Sintaxis: TGLINE <add|del|list> [ip] [time] [motivo]"
+
+msgid "Syntax: TOPIC <#channel> <topic>"
+msgstr "Sintaxis: TOPIC <#canal> <topic>"
+
+msgid "Syntax: TRANSFER <#channel> <nick>"
+msgstr "Sintaxis: TRANSFER <#canal> <nick>"
+
+msgid "Syntax: URL <your.web.site|OFF>"
+msgstr "Sintaxis: URL <your.web.site|OFF>"
+
+msgid "Syntax: CONNECT <server>"
+msgstr "Sintaxis: CONNECT <servidor>"
+
+msgid "Syntax: INVITE <nick> <#channel>"
+msgstr "Sintaxis: INVITE <nick> <#canal>"
+
+msgid "Syntax: JOIN <#channel>[,<#channel>...] [key[,key...]]"
+msgstr "Sintaxis: JOIN <#canal>[,<#canal>...] [clave[,clave...]]"
+
+msgid "Syntax: MODE <#channel|nick> [modes] [parameters]"
+msgstr "Sintaxis: MODE <#canal|nick> [modos] [parámetros]"
+
+msgid "Syntax: OPER <name> <password>"
+msgstr "Sintaxis: OPER <nombre> <contraseña>"
+
+msgid "Syntax: PASS <password>"
+msgstr "Sintaxis: PASS <contraseña>"
+
+msgid "Syntax: RELEASE <nick>"
+msgstr "Sintaxis: RELEASE <nick>"
+
+msgid "Syntax: SAJOIN <nick> <#channel>[,<#channel>...]"
+msgstr "Sintaxis: SAJOIN <nick> <#canal>[,<#canal>...]"
+
+msgid "Syntax: SAMODE <#channel> <modes> [parameters]"
+msgstr "Sintaxis: SAMODE <#canal> <modos> [parámetros]"
+
+msgid "Syntax: SANICK <nick> <new_nick>"
+msgstr "Sintaxis: SANICK <nick> <nuevo_nick>"
+
+msgid "Syntax: SAPART <nick> <#channel>"
+msgstr "Sintaxis: SAPART <nick> <#canal>"
+
+msgid "Syntax: SAUMODE <nick> <modes>"
+msgstr "Sintaxis: SAUMODE <nick> <modos>"
+
+msgid "Syntax: SQUIT <server>"
+msgstr "Sintaxis: SQUIT <servidor>"
+
+msgid "Syntax: USER <ident> <mode> <unused> :<realname>"
+msgstr "Sintaxis: USER <ident> <mode> <sin_uso> :<nombre_real>"
+
+msgid "Syntax: WEBIRC <password> <gateway> <hostname> <ip>"
+msgstr "Sintaxis: WEBIRC <contraseña> <pasarela> <host> <ip>"
+
+msgid "The mode lock of %s has been removed."
+msgstr "El candado de modos de %s se ha borrado."
+
+msgid "The mode lock of %s has been changed to %s."
+msgstr "El candado de modos de %s se ha cambiado a %s."
+
+msgid "The mode %s is unknown or cannot be locked."
+msgstr "El modo %s es desconocido o no se puede fijar."
+
+msgid "The mode %s is duplicated."
+msgstr "El modo %s está duplicado."
+
+msgid "Missing parameter for the mode %s."
+msgstr "Falta el parámetro del modo %s."
+
+msgid "Invalid parameter for the mode +%s."
+msgstr "Parámetro no válido para el modo +%s."
+
+msgid "Syntax: SET <#channel> MLOCK [+modes-modes [parameters]]"
+msgstr "Sintaxis: SET <#canal> MLOCK [+modos-modos [parámetros]]"
+
+msgid "Mode lock: %s"
+msgstr "Candado de modos: %s"
+
+msgid "The mode lock (MLOCK) of the channel does not allow changing this mode."
+msgstr "El candado de modos (MLOCK) del canal no permite cambiar este modo."
+
+msgid "The nick %s does not accept CTCP."
+msgstr "El nick %s no acepta CTCP."
+
+msgid "Syntax: CAP <LS|LIST|REQ|END> [parameters]"
+msgstr "Sintaxis: CAP <LS|LIST|REQ|END> [parámetros]"
+
+msgid "Invalid CAP subcommand"
+msgstr "Subcomando de CAP no válido"
+
+msgid "You must request the sasl capability to use this command"
+msgstr "Debes solicitar la capacidad sasl para usar este comando"
+
+msgid "Syntax: AUTHENTICATE <mechanism|data>"
+msgstr "Sintaxis: AUTHENTICATE <mecanismo|datos>"
+
+msgid "SASL authentication successful"
+msgstr "Autenticación SASL correcta"
+
+msgid "SASL authentication failed"
+msgstr "Falló la autenticación SASL"
+
+msgid "SASL message too long"
+msgstr "Mensaje SASL demasiado largo"
+
+msgid "SASL authentication aborted"
+msgstr "Autenticación SASL cancelada"
+
+msgid "You have already authenticated using SASL"
+msgstr "Ya te has autenticado mediante SASL"
+
+msgid "You are now logged in as %s"
+msgstr "Ahora has iniciado sesión como %s"
+
+msgid "are available SASL mechanisms"
+msgstr "son los mecanismos SASL disponibles"
+
+msgid "SASL authentication is only available while connecting."
+msgstr "La autenticación SASL solo está disponible al conectar."
+
+msgid "You must use a nick assigned to you"
+msgstr "Debes usar un nick que te pertenezca"
+
+msgid "The SASL account %s does not match the nick %s."
+msgstr "La cuenta SASL %s no coincide con el nick %s."
+
+msgid "Syntax: TAGMSG <target>"
+msgstr "Sintaxis: TAGMSG <destino>"
+
+msgid "logged online"
+msgstr "se ha conectado"
+
+msgid "logged offline"
+msgstr "se ha desconectado"
+
+msgid "stopped watching"
+msgstr "ya no se vigila"
+
+msgid "is online"
+msgstr "está conectado"
+
+msgid "is offline"
+msgstr "no está conectado"
+
+msgid "You have %d and are on %d WATCH entries"
+msgstr "Vigilas a %d y te vigilan %d"
+
+msgid "End of WATCH %c"
+msgstr "Fin de WATCH %c"
+
+msgid "Maximum size for WATCH-list is %d entries"
+msgstr "La lista de WATCH admite como máximo %d entradas"
+
+msgid "Syntax: ISON <nick> [nick...]"
+msgstr "Sintaxis: ISON <nick> [nick...]"
+
+msgid "is away"
+msgstr "está ausente"
+
+msgid "is no longer away"
+msgstr "ya no está ausente"

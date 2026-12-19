@@ -1,0 +1,148 @@
+version: Zeus-7.7
+serverName: HUB.ZeusIRCd.Net
+network: ZeusiRCd
+expiry:
+  enabled: false
+  nick_days: 90
+  channel_days: 60
+  dryrun: true
+chanfix:
+  enabled: false
+  delay: 300
+# Cifrado del enlace entre servidores (AMQP). Con un solo servidor no hace falta.
+# Antes de enlazar un segundo servidor: tls: true, y cada servidor con su cert/key firmado por la misma CA.
+# amqp:
+#   tls: false
+#   cert: server.pem
+#   key: server.key
+#   ca: server.pem      # CA que firma los certificados de los servidores
+#   verify: peer        # peer = valida la cadena | name = ademas el CN debe coincidir con el host
+hub: HUB.ZeusIRCd.Net
+opers:
+  - nick: test
+    pass: 7f643554b122a0a0300885af004c576f4a60cd57a35175559484c12061fccaa9
+links:
+  - ip: 192.168.0.40
+    port: 4000
+    username: zeusircd
+    password: zeuspass
+language: es
+clones: 3
+nicklen: 30
+chanlen: 100
+maxchannels: 40
+cgiirc: yourpassword
+banexpire: 15
+maxbans: 200
+maxUsers: 20000
+database:
+  type: mysql
+# type: sqlite3
+  user: root
+  pass: password
+  host: localhost
+  port: 3306
+  db: zeus
+  cluster: true
+# if sqlite3 is enabled cluster MUST be false
+nickserv: NiCK!*@*
+chanserv: CHaN!*@*
+hostserv: vHost!*@*
+operserv: OPeR!*@*
+# GeoIP-ALLOWED: EN,ES
+# GeoIP-DENIED: IT,HL
+listen:
+  - ip: 127.0.0.1
+    port: 6667
+    ssl: false
+    class: client
+  - ip: 127.0.0.1
+    port: 6697
+    ssl: true
+    class: client
+  - ip: 127.0.0.1
+    port: 9000
+    class: websocket
+  - ip: 127.0.0.1
+    port: 4000
+    ssl: true
+    class: server
+listen6:
+  - ip: ::1
+    port: 6667
+    ssl: false
+    class: client
+  - ip: ::1
+    port: 6697
+    ssl: true
+    class: client
+  - ip: ::1
+    port: 9000
+    class: websocket
+dnsbl:
+  - suffix: .dnsbl.dronebl.org
+    reverse: true
+  - suffix: .rbl.efnetrbl.org
+    reverse: true
+  - suffix: .zen.spamhaus.org
+    reverse: true
+  - suffix: .dnsbl.sorbs.net
+    reverse: true
+dnsbl6:
+  - suffix: .zen.spamhaus.org
+    reverse: true
+modules:
+  - path: modules/api.so
+  - path: modules/away.so
+  - path: modules/connect.so
+  - path: modules/cs.so
+  - path: modules/hs.so
+  - path: modules/ircv3.so
+  - path: modules/join.so
+  - path: modules/kick.so
+  - path: modules/list.so
+  - path: modules/lusers.so
+  - path: modules/mode.so
+  - path: modules/names.so
+  - path: modules/nick.so
+  - path: modules/notice.so
+  - path: modules/ns.so
+  - path: modules/oper.so
+  - path: modules/opers.so
+  - path: modules/os.so
+  - path: modules/part.so
+  - path: modules/pass.so
+  - path: modules/ping.so
+  - path: modules/pong.so
+  - path: modules/privmsg.so
+  - path: modules/quit.so
+  - path: modules/release.so
+  - path: modules/sajoin.so
+  - path: modules/sapart.so
+  - path: modules/servers.so
+  - path: modules/stats.so
+  - path: modules/squit.so
+  - path: modules/topic.so
+  - path: modules/uptime.so
+  - path: modules/user.so
+  - path: modules/version.so
+  - path: modules/webirc.so
+  - path: modules/who.so
+  - path: modules/whois.so
+  - path: modules/authenticate.so
+  - path: modules/cf.so
+  - path: modules/cl.so
+  - path: modules/creg.so
+  - path: modules/invite.so
+  - path: modules/ison.so
+  - path: modules/motd.so
+  - path: modules/ms.so
+  - path: modules/samode.so
+  - path: modules/sanick.so
+  - path: modules/saumode.so
+  - path: modules/setname.so
+  - path: modules/shun.so
+  - path: modules/silence.so
+  - path: modules/tagmsg.so
+  - path: modules/watch.so
+  - path: modules/whowas.so

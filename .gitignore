@@ -1,0 +1,17 @@
+# Secretos y datos de cada servidor
+zeus.yaml
+zeus.db
+*.pem
+*.key
+*.pid
+*.log
+# Compilado y generado por ./configure
+*.o
+*.so
+*.mo
+Zeus
+src/Makefile
+modules/Makefile
+lang/*/Makefile
+include/system.h
+run-watch.sh
