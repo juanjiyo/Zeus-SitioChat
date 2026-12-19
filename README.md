@@ -6,7 +6,79 @@
  and an advanced asyncronous engine boost based. Try it !!!
 ~~~
 
-__HOW TO INSTALL__ [Click Here](https://github.com/Pryancito/zeusircd/wiki/INSTALLATION-GUIDE)
+## Zeus-SitioChat
+
+Copia de ZeusIRCd mantenida para la red SitioChat. Sobre el ZeusIRCd original añade, entre otras cosas:
+
+- Servicios en el propio servidor: NiCK, CReG, ChanFix, ClonesServ y MemoServ.
+- Comandos `SILENCE`, `WATCH` (con la opción `A` de ausente) e `ISON`, para que `/notify` funcione en mIRC, KVIrc y HexChat.
+- Modos de usuario: `+I` (oculta el tiempo de inactividad en el whois), `+W` (avisa de quién te hace whois, solo IRCops) y `+n` (oculta tus canales en el whois). Los IRCops siempre ven el idle y los canales.
+- IRCv3: `account-tag` y `cap-notify`, además de las capacidades que ya traía.
+
+## Instalación en un VPS nuevo (Debian o Ubuntu)
+
+1. Descarga el código y entra en la carpeta:
+
+   ```
+   git clone https://github.com/juanjiyo/Zeus-SitioChat.git
+   cd Zeus-SitioChat
+   ```
+
+   (El repositorio es privado: necesitas haber iniciado sesión, por ejemplo con `gh auth login`.)
+
+2. Ejecuta el instalador como usuario normal, no como root:
+
+   ```
+   ./instalar-zeus.sh
+   ```
+
+   Con `./instalar-zeus.sh --dry-run` solo muestra lo que haría, sin instalar ni escribir nada. Con `--jobs=N` eliges cuántos procesos usa al compilar (por defecto, como máximo 2).
+
+   El script instala con `apt` (pide la contraseña de `sudo`) solo los paquetes que falten, compila Qpid Proton si no lo encuentra (se instala en `~/zeus-deps`, sin `sudo`), ejecuta `./configure` y `make`, y crea lo que no exista: `zeus.yaml` (copia de `example.yaml`), el certificado TLS autofirmado, `dh.pem` y `run-watch.sh`. No pisa ningún fichero que ya esté. La primera compilación tarda varios minutos. Deja un registro en `instalacion-FECHA.log`.
+
+3. Edita `zeus.yaml` antes de arrancar. Como mínimo cambia:
+
+   - `serverName`, `network` y `hub`.
+   - La contraseña del oper de ejemplo (`opers`). Se guarda como hash SHA-256: `printf %s 'tu_clave' | sha256sum`.
+   - La contraseña de `cgiirc` y la de cada servidor en `links`.
+   - `database`: el ejemplo usa MySQL con usuario `root`; para un solo servidor puedes usar `type: sqlite3` y `cluster: false`.
+   - `listen` y `listen6`: las IPs y puertos en los que escuchará.
+   - Los nicks de los servicios (`nickserv`, `chanserv`, `hostserv`, `operserv`).
+
+4. Arranca el servidor:
+
+   ```
+   nohup ./run-watch.sh >/dev/null 2>&1 &
+   ```
+
+   `run-watch.sh` lo vuelve a lanzar solo si se cae. Para reiniciarlo basta con `pkill -x Zeus`. Para pararlo del todo, primero termina el `run-watch.sh` y luego `Zeus`.
+
+5. Comprueba que escucha y revisa `run.log` si algo falla:
+
+   ```
+   ss -ltn | grep -E ':(6667|6697)'
+   tail run.log
+   ```
+
+   Debe terminar con `Loaded 54 modules.`
+
+El certificado que crea el instalador es autofirmado: cámbialo por uno real si tu red lo necesita.
+
+## Actualizar
+
+```
+git pull
+make clean
+./instalar-zeus.sh
+```
+
+El `make clean` es necesario porque el Makefile no vigila los ficheros `.h`: si cambia alguno y no limpias, quedan objetos viejos que no coinciden. El instalador no toca `zeus.yaml`, los certificados ni la base de datos.
+
+## Otras distribuciones
+
+`instalar-zeus.sh` solo usa `apt`. En otros sistemas instala a mano un compilador con C++20, `cmake`, `pkg-config`, `gettext` y `openssl`, y los paquetes de desarrollo de OpenSSL, SQLite3, maxminddb, MariaDB, yaml-cpp, argon2, uuid y cyrus-sasl. Después compila Qpid Proton (`qpid-proton-0.40.0.tar.gz`, incluido) y ejecuta `./configure` y `make`.
+
+La guía de instalación del proyecto original: [Click Here](https://github.com/Pryancito/zeusircd/wiki/INSTALLATION-GUIDE)
 
 ### Acknowledgment
 
