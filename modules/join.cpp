@@ -53,7 +53,7 @@ class CMD_Join : public Module
 			} else if (x[i].length() > config["chanlen"].as<unsigned int>()) {
 				user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel name is too long."));
 				continue;
-			} else if ((int) user->channels.size() >= config["maxchannels"].as<int>() && OperServ::IsException(user->mHost, "channel") == 0 && user->getMode('K') == false) {
+			} else if ((int) user->channels.size() >= config["maxchannels"].as<int>() && OperServ::IsException(user->mHost, "channel") == 0 && user->getMode('K') == false && user->getMode('o') == false) {
 				user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "You enter in too much channels."));
 				continue;
 			} else if (OperServ::IsException(user->mHost, "channel") > 0 && (int) user->channels.size() >= OperServ::IsException(user->mHost, "channel")) {
