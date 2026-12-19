@@ -43,7 +43,7 @@ Copia de ZeusIRCd mantenida para la red SitioChat. Sobre el ZeusIRCd original a�
 3. Edita `ircd/zeus.yaml` antes de arrancar (o `zeus.yaml` si no usaste carpeta de destino). Como mínimo cambia:
 
    - `serverName`, `network` y `hub`.
-   - La contraseña del oper de ejemplo (`opers`). Se guarda como hash Argon2id. Genéralo con `./pass-oper.sh` (está en el source y, con carpeta de destino, también en `ircd`): te pide la contraseña sin mostrarla y te da la línea `pass: '...'` lista para pegar. A mano, `./Zeus -p tu_clave` también lo calcula, pero hay que lanzarlo desde una carpeta que **no** sea la del servidor, porque al terminar borra `zeus.pid` de donde se lanza. El formato antiguo (SHA-256 sin sal) sigue funcionando, pero es más débil.
+   - La contraseña del oper de ejemplo (`opers`). Se guarda como hash Argon2id. Genéralo con `./pass-oper.sh` (está en el source y, con carpeta de destino, también en `ircd`): te pide la contraseña sin mostrarla y te da la línea `pass: '...'` lista para pegar. Con `./pass-oper.sh --poner TuNick` la escribe él mismo en el `pass:` de ese oper de `zeus.yaml` (el oper debe existir ya en `opers:`), sin mostrar el hash. A mano, `./Zeus -p tu_clave` también lo calcula, pero hay que lanzarlo desde una carpeta que **no** sea la del servidor, porque al terminar borra `zeus.pid` de donde se lanza. El formato antiguo (SHA-256 sin sal) sigue funcionando, pero es más débil.
    - La contraseña de `cgiirc` y la de cada servidor en `links`.
    - `database`: el ejemplo usa MySQL con usuario `root`; para un solo servidor puedes usar `type: sqlite3` y `cluster: false`.
    - `listen` y `listen6`: las IPs y puertos en los que escuchará.
