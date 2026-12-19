@@ -86,15 +86,14 @@ listen6:
 dnsbl:
   - suffix: .dnsbl.dronebl.org
     reverse: true
+    codes: [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
   - suffix: .rbl.efnetrbl.org
     reverse: true
-  - suffix: .zen.spamhaus.org
-    reverse: true
-  - suffix: .dnsbl.sorbs.net
-    reverse: true
+    codes: [1, 4, 5]
 dnsbl6:
-  - suffix: .zen.spamhaus.org
+  - suffix: .dnsbl.dronebl.org
     reverse: true
+    codes: [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 modules:
   - path: modules/api.so
   - path: modules/away.so
