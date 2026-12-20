@@ -139,6 +139,8 @@ class CMD_Join : public Module
 						continue;
 					} else {
 						chan->join(user);
+						// Avisa a los demas servidores ANTES de DoRegister: su CMODE +r necesita que el canal ya exista alli
+						Server::Send("SJOIN " + user->mNickName + " " + chan->name + " +x");
 						ChanServ::DoRegister(user, chan);
 						ChanModes::onjoin(user, chan);
 						ChanServ::CheckModes(user, chan->name);
@@ -161,6 +163,8 @@ class CMD_Join : public Module
 							continue;
 						}
 						chan->join(user);
+						// Avisa a los demas servidores ANTES de DoRegister: su CMODE +r necesita que el canal ya exista alli
+						Server::Send("SJOIN " + user->mNickName + " " + chan->name + " +x");
 						ChanServ::DoRegister(user, chan);
 						ChanModes::onjoin(user, chan);
 						ChanServ::CheckModes(user, chan->name);

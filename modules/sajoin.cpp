@@ -90,6 +90,7 @@ class CMD_Sajoin : public Module
 						continue;
 					} else {
 						chan->join(usr);
+						Server::Send("SJOIN " + usr->mNickName + " " + chan->name + " +x");
 						usr->SendAsServer("461 " + usr->mNickName + " :" + Utils::make_string(usr->mLang, "You were forced to join %s.", chan->name.c_str())); DebugServ::say("SAJOIN", DebugServ::BLUE + user->mNickName + " " + DebugServ::RED + "SAJOIN" + DebugServ::C + " fuerza a" + DebugServ::BLUE + " " + usr->mNickName + " " + DebugServ::C + "a entrar en" + DebugServ::BLUE + " " + chan->name);
 						ChanServ::DoRegister(usr, chan);
 						ChanServ::CheckModes(usr, chan->name);
@@ -102,6 +103,7 @@ class CMD_Sajoin : public Module
 						Channels.insert(std::pair<std::string,Channel *>(x[i],chan));
 						ChanModes::init(chan);
 						chan->join(usr);
+						Server::Send("SJOIN " + usr->mNickName + " " + chan->name + " +x");
 						usr->SendAsServer("461 " + usr->mNickName + " :" + Utils::make_string(usr->mLang, "You were forced to join %s.", chan->name.c_str())); DebugServ::say("SAJOIN", DebugServ::BLUE + user->mNickName + " " + DebugServ::RED + "SAJOIN" + DebugServ::C + " fuerza a" + DebugServ::BLUE + " " + usr->mNickName + " " + DebugServ::C + "a entrar en" + DebugServ::BLUE + " " + chan->name);
 						ChanServ::DoRegister(usr, chan);
 						ChanServ::CheckModes(usr, chan->name);
