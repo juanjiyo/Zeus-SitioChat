@@ -350,6 +350,8 @@ struct ColaSalida {
 };
 std::mutex mColas;
 std::map<std::string, std::shared_ptr<ColaSalida>> colas;   // una por servidor destino (ip:puerto)
+const size_t MAX_LOTE = 500;                              // mensajes por conexion AMQP
+const size_t MAX_BYTES_LOTE = 262144;                       // y bytes por conexion (se corta al pasarse)
 const size_t MAX_COLA = 100000;                             // tope de seguridad si el destino no responde
 
 // Igual que client, pero sabe si el otro servidor acepto el mensaje, y avisa de errores con
@@ -357,8 +359,8 @@ const size_t MAX_COLA = 100000;                             // tope de seguridad
 class ClienteEnvio : public client {
   public:
 	bool ok = false;
-	ClienteEnvio(const std::string &u, const std::string &i, std::string m) : client(u, i, m) {}
-	void on_tracker_accept(proton::tracker &t) override { ok = true; client::on_tracker_accept(t); }
+	ClienteEnvio(const std::string &u, const std::string &i, std::vector<std::string> m) : client(u, i, std::move(m)) {}
+	void on_tracker_accept(proton::tracker &t) override { client::on_tracker_accept(t); ok = completo(); }
 	void on_sender_error(proton::sender &s) override {
 		PROTO_GUARD;   // antes de ServersLock: acaba en Server::SQUIT y avisos a los operadores
 		std::lock_guard<std::recursive_mutex> guard(ServersLock);
@@ -373,17 +375,22 @@ class ClienteEnvio : public client {
 
 void trabajadorSalida(std::shared_ptr<ColaSalida> cola, std::string url, std::string ip) {
 	for (;;) {
-		std::string mensaje;
+		// Todo lo que hay en la cola (con tope) sale por UNA conexion, en el mismo orden.
+		std::vector<std::string> lote;
 		{
 			std::unique_lock<std::mutex> lk(cola->m);
 			cola->cv.wait(lk, [&] { return !cola->mensajes.empty(); });
-			mensaje = std::move(cola->mensajes.front());
-			cola->mensajes.pop_front();
+			size_t bytes = 0;
+			while (!cola->mensajes.empty() && lote.size() < MAX_LOTE && bytes < MAX_BYTES_LOTE) {
+				bytes += cola->mensajes.front().size();
+				lote.push_back(std::move(cola->mensajes.front()));
+				cola->mensajes.pop_front();
+			}
 			cola->enviando = true;
 		}
 		bool ok = false;
 		try {
-			ClienteEnvio c(url, ip, mensaje);
+			ClienteEnvio c(url, ip, std::move(lote));
 			proton::container(c).run();
 			ok = c.ok;
 		} catch (const std::exception &e) {

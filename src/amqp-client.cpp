@@ -50,8 +50,9 @@ void client::on_connection_open(proton::connection& c) {
 }
 
 void client::on_sendable(proton::sender &s) {
+	if (siguiente >= mensajes.size())
+		return;   // ya esta todo enviado: la conexion se cierra al aceptarse el ultimo
 	PROTO_GUARD;   // lee config (REHASH la reemplaza bajo el cerrojo global)
-	proton::message msg(queue);
 	std::string user;
 	std::string pass;
 	
@@ -69,16 +70,20 @@ void client::on_sendable(proton::sender &s) {
 		return;
 	}
 
-	msg.properties().put("sender", OwnAMQP);
-	msg.properties().put("user", user);
-	msg.properties().put("pass", pass);
-
-    s.send(msg);
-	s.close();
+	// Se envian tantos como permita el credito del receptor; proton vuelve a llamar aqui cuando lo amplia.
+	while (siguiente < mensajes.size() && s.credit() > 0) {
+		proton::message msg(mensajes[siguiente]);
+		msg.properties().put("sender", OwnAMQP);
+		msg.properties().put("user", user);
+		msg.properties().put("pass", pass);
+		s.send(msg);
+		siguiente++;
+	}
 }
 
 void client::on_tracker_accept(proton::tracker &t) {
-	t.connection().close();
+	if (++aceptados >= mensajes.size())
+		t.connection().close();
 }
 
 void client::on_sender_error(proton::sender &s) {

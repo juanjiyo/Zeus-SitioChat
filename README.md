@@ -119,6 +119,8 @@ Si en vez de una copia de SQLite los dos servidores comparten la base `mysql` de
 
 El envío entre servidores no bloquea (los mensajes se encolan y los envía un hilo aparte), así que reiniciar o arrancar los dos a la vez ya no los cuelga; aun así conviene arrancarlos de uno en uno.
 
+Todo lo pendiente en la cola hacia un servidor sale por **una sola conexión AMQP** (hasta 500 mensajes o 256 KB por conexión, en orden) y no por una conexión por mensaje; antes, con mucha actividad, la cola crecía más deprisa de lo que se vaciaba y los mensajes llegaban con minutos de retraso. **Los dos servidores deben llevar esta versión a la vez**: un emisor nuevo contra un receptor antiguo solo consigue entregar el primer mensaje de cada conexión (el antiguo cierra tras cada mensaje); un emisor antiguo contra un receptor nuevo sí funciona.
+
 ## Otras distribuciones
 
 `instalar-zeus.sh` solo usa `apt`. En otros sistemas instala a mano un compilador con C++20, `cmake`, `pkg-config`, `gettext` y `openssl`, y los paquetes de desarrollo de OpenSSL, SQLite3, maxminddb, MariaDB, yaml-cpp, argon2, uuid y cyrus-sasl. Después compila Qpid Proton (`qpid-proton-0.40.0.tar.gz`, incluido) y ejecuta `./configure` y `make`. Copia `example.yaml` a `zeus.yaml` y añade al final `cloak-keys:` con tres claves distintas, de 80 a 1000 caracteres y con minúsculas, mayúsculas y números (por ejemplo, el resultado de `openssl rand -base64 120 | tr -d '\n=+/' | cut -c1-100`, repetido tres veces). Sin ellas Zeus no arranca.

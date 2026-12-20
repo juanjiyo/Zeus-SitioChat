@@ -71,14 +71,22 @@ extern std::set <Server*> Servers;
 extern std::recursive_mutex ServersLock;
 extern std::string OwnAMQP;
 
+// Envia uno o varios mensajes por UNA sola conexion AMQP (en orden). La conexion se cierra cuando el otro servidor ha
+// aceptado todos. Antes se abria una conexion (con TLS) por cada mensaje: bajo carga la cola de salida crecia mas
+// deprisa de lo que se vaciaba y los mensajes llegaban con minutos de retraso.
 class client : public proton::messaging_handler {
+  protected:
     std::string url;
     std::string ip;
-    std::string queue;
-    proton::sender sender;
+    std::vector<std::string> mensajes;
+    size_t siguiente = 0;     // proximo mensaje por enviar
+    size_t aceptados = 0;     // mensajes que el otro servidor ya ha aceptado
 
   public:
-	client(const std::string &u, const std::string &ipe, std::string m) : url(u), ip(ipe), queue(m) {}
+	client(const std::string &u, const std::string &ipe, std::string m) : url(u), ip(ipe) { mensajes.push_back(std::move(m)); }
+	client(const std::string &u, const std::string &ipe, std::vector<std::string> v) : url(u), ip(ipe), mensajes(std::move(v)) {}
+	// true si el otro servidor ha aceptado todos los mensajes
+	bool completo() const { return !mensajes.empty() && aceptados >= mensajes.size(); }
 	void on_container_start(proton::container &c) override;
 	void on_connection_open(proton::connection& c) override;
 	void on_sendable(proton::sender &s) override;

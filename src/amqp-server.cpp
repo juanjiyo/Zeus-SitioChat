@@ -67,6 +67,9 @@ proton::connection_options AmqpTlsClientOptions() {
 }
 
 void serveramqp::on_container_start(proton::container &c) {
+	// Ventana de credito mayor que la de por defecto (10): con varios mensajes por conexion, cada viaje de red
+	// admite mas mensajes y un BURST grande no tarda un viaje por cada diez.
+	c.receiver_options(proton::receiver_options().credit_window(256));
 	if (AmqpTlsEnabled())
 		c.server_connection_options(AmqpTlsServerOptions());
 	listener = c.listen(url);
@@ -147,8 +150,8 @@ void serveramqp::on_message(proton::delivery &d, proton::message &m) {
 					Server::sendBurst(srv);
 				}
 				srv->Parse(message);
+				// La conexion la cierra el emisor al recibir el ultimo accept: puede mandar varios mensajes por conexion.
 				d.accept();
-				d.connection().close();
 				return;
 			}
 	}
