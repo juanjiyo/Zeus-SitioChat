@@ -135,7 +135,7 @@ class CMD_NS : public Module
 			if (split.size() == 1) {
 				SendHelpBlock(user, config["nickserv"].as<std::string>(), "ns",
 					{"NiCK te permite registrar tu nick y configurar sus opciones.", "Para usar un nick registrado, escribe /nick nick:contraseña."},
-					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"DROP", "Elimina el registro de tu nick."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}}}},
+					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick>."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -146,7 +146,7 @@ class CMD_NS : public Module
 					int need = 0;
 					if (comando == "LIST" || comando == "LISTFORBID") need = 1;
 					else if (comando == "MARCA" || comando == "MARCADEL" || comando == "FORBID" || comando == "UNFORBID" || comando == "SENDNEWPASS") need = 2;
-					else if (comando == "SWHOIS" || comando == "SASET") need = 3;
+					else if (comando == "SWHOIS" || comando == "SASET" || comando == "DROP") need = 3;
 					if (need > StaffRankOf(user)) {
 						user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "There is no help for that command."));
 						return;
@@ -156,7 +156,7 @@ class CMD_NS : public Module
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "REGISTER", "Registra tu nick actual.", "register <contraseña>");
 					return;
 				} else if (comando == "DROP") {
-					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina el registro de tu nick.", "drop <contraseña>");
+					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de un ROOT. Los usuarios no pueden eliminar su propio nick.", "drop <nick>");
 					return;
 				} else if (comando == "EMAIL") {
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "EMAIL", "Cambia o quita el e-mail de tu nick.", "email <your@email.tld|off>");
@@ -788,107 +788,118 @@ class CMD_NS : public Module
 				return;
 			}
 		} else if (cmd == "DROP") {
-			if (split.size() < 2) {
-				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: DROP <password>");
-				return;
-			} else if (Server::HUBExiste() == false) {
-				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The HUB doesnt exists, DBs are in read-only mode."));
-				return;
-			} else if (user->getMode('r') == false) {
-				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "To make this action, you need identify first."));
-				return;
-			} else if (NickServ::Login(user->mNickName, split[1]) == false) {
-				bForce[user->mNickName]++;
-				if ((bForce.find(user->mNickName)) != bForce.end()) {
-					if (bForce.count(user->mNickName) >= 7) {
-						user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Too much identify attempts for this nick. Try in 1 hour."));
-						return;
-					}
-				} else
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Wrong password."));
-				DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " para el nick" + DebugServ::BLUE + " " + user->mNickName);
-				return;
-			} else {
-				NickServ::DropInfo(user->mNickName);
-				string sql = "DELETE FROM NICKS WHERE NICKNAME='" + user->mNickName + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				sql = "DELETE FROM OPTIONS WHERE NICKNAME='" + user->mNickName + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				// SUCCESSOR: los canales con sucesor pasan a este en vez de borrarse
-				ChanServ::ExecDB("UPDATE CANALES SET OWNER=(SELECT VALOR FROM CHANINFO WHERE CHANINFO.CANAL=CANALES.NOMBRE AND CAMPO='SUCCESSOR') WHERE OWNER='" + user->mNickName + "' AND EXISTS (SELECT 1 FROM CHANINFO WHERE CHANINFO.CANAL=CANALES.NOMBRE AND CAMPO='SUCCESSOR');");
-				ChanServ::ExecDB("DELETE FROM CHANINFO WHERE CAMPO='SUCCESSOR' AND (VALOR='" + user->mNickName + "' OR EXISTS (SELECT 1 FROM CANALES WHERE CANALES.NOMBRE=CHANINFO.CANAL AND CANALES.OWNER=CHANINFO.VALOR));");
-				sql = "DELETE FROM CANALES WHERE OWNER='" + user->mNickName + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				ChanServ::ExecDB("DELETE FROM CHANINFO WHERE CANAL NOT IN (SELECT NOMBRE FROM CANALES);");
-				ChanServ::ExecDB("DELETE FROM CHANLEVELS WHERE CANAL NOT IN (SELECT NOMBRE FROM CANALES);");
-				ChanServ::ExecDB("DELETE FROM MEMOS WHERE DEST LIKE '#%' AND DEST NOT IN (SELECT NOMBRE FROM CANALES);");
-				sql = "DELETE FROM ACCESS WHERE USUARIO='" + user->mNickName + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				sql = "SELECT PATH FROM PATHS WHERE OWNER='" + user->mNickName + "';";
-				vector <std::string> result = DB::SQLiteReturnVector(sql);
-				for (unsigned int i = 0; i < result.size(); i++)
-					HostServ::DeletePath(result[i]);
-				sql = "DELETE FROM REQUEST WHERE OWNER='" + user->mNickName + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				sql = "DELETE FROM OPERS WHERE NICK='" + user->mNickName + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s has been deleted.", user->mNickName.c_str()));
-				if (user->getMode('r') == true) {
-					user->deliver(":" + config["serverName"].as<std::string>() + " MODE " + user->mNickName + " -r");
-					user->setMode('r', false);
-					user->CheckAccount();
-					Server::Send("UMODE " + user->mNickName + " -r");
-				}
+			// /msg NiCK DROP <nick>: solo ADMIN y ROOT. Un ADMIN no puede eliminar el nick de un ROOT; un ROOT puede eliminar cualquiera.
+			const int rango = StaffRankOf(user);
+			if (rango < 3) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
 				return;
 			}
+			if (split.size() < 2) {
+				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: DROP <nick>");
+				return;
+			}
+			if (Server::HUBExiste() == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The HUB doesnt exists, DBs are in read-only mode."));
+				return;
+			}
+			const std::string objetivo = split[1];
+			if (Utils::checknick(objetivo) == false || DB::EscapeChar(objetivo) == true) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick contains no-valid characters."));
+				return;
+			}
+			if (NickServ::IsRegistered(objetivo) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick/channel is not registered."));
+				return;
+			}
+			if (rango < 4 && StaffRankOfNick(objetivo) >= 4) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Un ADMIN no puede eliminar el nick de un ROOT.");
+				return;
+			}
+			DebugServ::say("DROP", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "elimina el nick" + DebugServ::BLUE + " " + objetivo);
+			NickServ::DropInfo(objetivo);
+			string sql = "DELETE FROM NICKS WHERE NICKNAME='" + objetivo + "';";
+			if (DB::SQLiteNoReturn(sql) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", objetivo.c_str()));
+				return;
+			}
+			if (config["database"]["cluster"].as<bool>() == false) {
+				sql = "DB " + DB::GenerateID() + " " + sql;
+				DB::AlmacenaDB(sql);
+				Server::Send(sql);
+			}
+			sql = "DELETE FROM OPTIONS WHERE NICKNAME='" + objetivo + "';";
+			if (DB::SQLiteNoReturn(sql) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", objetivo.c_str()));
+				return;
+			}
+			if (config["database"]["cluster"].as<bool>() == false) {
+				sql = "DB " + DB::GenerateID() + " " + sql;
+				DB::AlmacenaDB(sql);
+				Server::Send(sql);
+			}
+			// SUCCESSOR: los canales con sucesor pasan a este en vez de borrarse
+			ChanServ::ExecDB("UPDATE CANALES SET OWNER=(SELECT VALOR FROM CHANINFO WHERE CHANINFO.CANAL=CANALES.NOMBRE AND CAMPO='SUCCESSOR') WHERE OWNER='" + objetivo + "' AND EXISTS (SELECT 1 FROM CHANINFO WHERE CHANINFO.CANAL=CANALES.NOMBRE AND CAMPO='SUCCESSOR');");
+			ChanServ::ExecDB("DELETE FROM CHANINFO WHERE CAMPO='SUCCESSOR' AND (VALOR='" + objetivo + "' OR EXISTS (SELECT 1 FROM CANALES WHERE CANALES.NOMBRE=CHANINFO.CANAL AND CANALES.OWNER=CHANINFO.VALOR));");
+			sql = "DELETE FROM CANALES WHERE OWNER='" + objetivo + "';";
+			if (DB::SQLiteNoReturn(sql) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", objetivo.c_str()));
+				return;
+			}
+			if (config["database"]["cluster"].as<bool>() == false) {
+				sql = "DB " + DB::GenerateID() + " " + sql;
+				DB::AlmacenaDB(sql);
+				Server::Send(sql);
+			}
+			ChanServ::ExecDB("DELETE FROM CHANINFO WHERE CANAL NOT IN (SELECT NOMBRE FROM CANALES);");
+			ChanServ::ExecDB("DELETE FROM CHANLEVELS WHERE CANAL NOT IN (SELECT NOMBRE FROM CANALES);");
+			ChanServ::ExecDB("DELETE FROM MEMOS WHERE DEST LIKE '#%' AND DEST NOT IN (SELECT NOMBRE FROM CANALES);");
+			sql = "DELETE FROM ACCESS WHERE USUARIO='" + objetivo + "';";
+			if (DB::SQLiteNoReturn(sql) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", objetivo.c_str()));
+				return;
+			}
+			if (config["database"]["cluster"].as<bool>() == false) {
+				sql = "DB " + DB::GenerateID() + " " + sql;
+				DB::AlmacenaDB(sql);
+				Server::Send(sql);
+			}
+			sql = "SELECT PATH FROM PATHS WHERE OWNER='" + objetivo + "';";
+			vector <std::string> result = DB::SQLiteReturnVector(sql);
+			for (unsigned int i = 0; i < result.size(); i++)
+				HostServ::DeletePath(result[i]);
+			sql = "DELETE FROM REQUEST WHERE OWNER='" + objetivo + "';";
+			if (DB::SQLiteNoReturn(sql) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", objetivo.c_str()));
+				return;
+			}
+			if (config["database"]["cluster"].as<bool>() == false) {
+				sql = "DB " + DB::GenerateID() + " " + sql;
+				DB::AlmacenaDB(sql);
+				Server::Send(sql);
+			}
+			sql = "DELETE FROM OPERS WHERE NICK='" + objetivo + "';";
+			if (DB::SQLiteNoReturn(sql) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", objetivo.c_str()));
+				return;
+			}
+			if (config["database"]["cluster"].as<bool>() == false) {
+				sql = "DB " + DB::GenerateID() + " " + sql;
+				DB::AlmacenaDB(sql);
+				Server::Send(sql);
+			}
+			user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s has been deleted.", objetivo.c_str()));
+			// Si el nick esta conectado e identificado, pierde la identificacion (en este servidor y en los demas)
+			if (User::FindUser(objetivo) == true) {
+				User *u = User::GetUser(objetivo);
+				if (u != nullptr && u->getMode('r') == true) {
+					if (u->is_local == true)
+						u->deliver(":" + config["serverName"].as<std::string>() + " MODE " + u->mNickName + " -r");
+					u->setMode('r', false);
+					u->CheckAccount();
+					Server::Send("UMODE " + u->mNickName + " -r");
+				}
+			}
+			return;
 		} else if (cmd == "EMAIL") {
 			if (split.size() < 2) {
 				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: EMAIL <your@email.tld|OFF>");
