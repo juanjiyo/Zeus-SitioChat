@@ -112,7 +112,9 @@ dnsbl6:
   - suffix: .zen.spamhaus.org
     reverse: true
 modules:
-  - path: modules/api.so
+  # API HTTP local (127.0.0.1:8000: register, isreg, drop, auth...). Desactivada por defecto: todo se gestiona por IRC.
+  # Para activarla, quita el # de la linea siguiente.
+  # - path: modules/api.so
   - path: modules/away.so
   - path: modules/connect.so
   - path: modules/cs.so
