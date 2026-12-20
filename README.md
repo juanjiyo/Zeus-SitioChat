@@ -24,8 +24,6 @@ Copia de ZeusIRCd mantenida para la red SitioChat. Sobre el ZeusIRCd original a√
    cd Zeus-SitioChat
    ```
 
-   (El repositorio es privado: necesitas haber iniciado sesi√≥n, por ejemplo con `gh auth login`.)
-
 2. Ejecuta el instalador como usuario normal, no como root:
 
    ```
