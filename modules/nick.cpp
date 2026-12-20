@@ -67,6 +67,7 @@ class CMD_Nick : public Module
 			Utils::split(nickname, nickpass, ":!");
 			if (nickpass.size() == 1) {
 			    	user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "The nick is registered, you must give the password to use it: /nick %s:password", nickname.c_str()));
+			    	if (user->bSentNick == false) user->SendAsServer("464 * :" + Utils::make_string(user->mLang, "The nick is registered, you must give the password to use it: /nick %s:password", nickname.c_str()));
 				return;
 			}
 			nickname = nickpass[0];
@@ -203,6 +204,7 @@ class CMD_Nick : public Module
 			} else if (NickServ::IsRegistered(nickname) == true) {
 				if (password == "") {
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "The nick is registered, you must give the password to use it: /nick %s:password", nickname.c_str()));
+					user->SendAsServer("464 * :" + Utils::make_string(user->mLang, "The nick is registered, you must give the password to use it: /nick %s:password", nickname.c_str()));
 					return;
 				}
 				else if (bForce.count(nickname) > 0) {
