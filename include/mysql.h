@@ -771,6 +771,8 @@ namespace mysql {
 		std::string charset;
 		unsigned int port;
 		unsigned long client_flag;
+		unsigned int read_timeout = 0;	// segundos; 0 = sin limite
+		unsigned int write_timeout = 0;	// segundos; 0 = sin limite
 	};
 
 
@@ -800,6 +802,8 @@ namespace mysql {
 			if (!options.charset.empty()) mysql_options(my_conn, MYSQL_SET_CHARSET_NAME, options.charset.c_str());
 			if (!options.init_command.empty()) mysql_options(my_conn, MYSQL_INIT_COMMAND, options.init_command.c_str());
 			if (options.timeout > 0) mysql_options(my_conn, MYSQL_OPT_CONNECT_TIMEOUT, (char*)&options.timeout);
+			if (options.read_timeout > 0) mysql_options(my_conn, MYSQL_OPT_READ_TIMEOUT, (char*)&options.read_timeout);
+			if (options.write_timeout > 0) mysql_options(my_conn, MYSQL_OPT_WRITE_TIMEOUT, (char*)&options.write_timeout);
 
 			if (nullptr == mysql_real_connect(my_conn, options.server.c_str(), options.username.c_str(), options.password.c_str(), options.dbname.c_str(), options.port, NULL, options.client_flag)) {
 				mysql_close(my_conn);
@@ -846,6 +850,11 @@ namespace mysql {
 
 		operator bool() const {
 			return is_open();
+		}
+
+		// true si hay una conexion abierta, SIN comprobar que sigue viva (is_open() hace un ping)
+		bool connected() const {
+			return my_conn != nullptr;
 		}
 
 		bool is_open() const {

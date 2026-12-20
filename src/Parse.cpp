@@ -70,6 +70,26 @@ static std::string FilterClientTags(const std::string &tags)
 
 void User::Parse(std::string message)
 {
+	// Las lecturas independientes de NICK y de JOIN se lanzan juntas ANTES de tomar el cerrojo global: con la base de
+	// datos en otro VPS la espera ya no congela a los demas usuarios (ver DB::Precarga en db.cpp).
+	DB::PrecargaAlcance precargaAlcance;
+	if (message.size() > 5 && strncasecmp(message.c_str(), "USER ", 5) == 0) {
+		std::string host, nick;
+		{ PROTO_GUARD; host = mHost; nick = mNickName; }
+		DB::PrecargaNick(nick, host);	// si el NICK ya llego, el registro se completa en este USER
+	}
+	if (message.size() > 5 && (strncasecmp(message.c_str(), "NICK ", 5) == 0 || strncasecmp(message.c_str(), "JOIN ", 5) == 0)) {
+		std::string host;
+		{ PROTO_GUARD; host = mHost; }
+		size_t ini = 5;
+		while (ini < message.size() && (message[ini] == ' ' || message[ini] == ':')) ini++;
+		size_t fin = message.find_first_of(" \r\n", ini);
+		const std::string arg = message.substr(ini, fin == std::string::npos ? std::string::npos : fin - ini);
+		if (strncasecmp(message.c_str(), "NICK ", 5) == 0)
+			DB::PrecargaNick(arg, host);
+		else
+			DB::PrecargaJoin(host, arg);
+	}
 	PROTO_GUARD;
 	// Tras Exit() el usuario ya no esta en Users: las lineas que quedaron en el bufer no se ejecutan.
 	if (quit)

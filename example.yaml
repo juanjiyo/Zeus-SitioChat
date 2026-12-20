@@ -22,9 +22,9 @@ chanfix:
 # Con un solo servidor, o en el hub, no lo pongas (por defecto es true).
 # services: false
 # Cerrojo global del protocolo (por defecto true): todo el codigo de comandos, temporizadores y enlaces se ejecuta de uno
-# en uno, lo que evita las carreras entre hilos. Con la base de datos en OTRO servidor (type: mysql remoto) cada consulta
-# tarda una ida y vuelta de red y, con el cerrojo, mientras un usuario conecta los demas esperan: en ese servidor se puede
-# poner global_lock: false (queda como antes de existir el cerrojo). En el hub y en un servidor unico, dejalo activo.
+# en uno, lo que evita las carreras entre hilos. Dejalo activo tambien en un servidor con la base de datos en OTRO servidor
+# (type: mysql remoto): con database: cache_ms (mas abajo) conectar un usuario cuesta una o dos idas y vueltas de red
+# y no una por consulta. Solo si aun asi notas esperas largas puedes poner global_lock: false (queda como antes del cerrojo).
 # global_lock: false
 hub: HUB.ZeusIRCd.Net
 opers:
@@ -54,6 +54,12 @@ database:
   db: zeus
   cluster: true
 # if sqlite3 is enabled cluster MUST be false
+# Solo para un servidor con la base de datos mysql en OTRO servidor (red lenta): cache_ms guarda en memoria, ese numero de
+# milisegundos, ciertas lecturas repetidas (spam, canales y nicks registrados, excepciones, contadores). Los datos pueden
+# llegar con ese retraso (hasta unas 3 veces cache_ms si el servidor esta ocupado) a este servidor cuando otro los cambia.
+# Nunca se guardan contraseñas, opers, suspensiones ni ningun dato de autenticacion. Maximo 60000. Por defecto 0 (apagado):
+# en el hub, o con la base de datos en la misma maquina, no lo pongas.
+# cache_ms: 3000
 nickserv: NiCK!*@*
 chanserv: CHaN!*@*
 hostserv: vHost!*@*

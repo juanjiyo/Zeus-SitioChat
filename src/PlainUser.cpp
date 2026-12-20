@@ -54,6 +54,8 @@ public:
 
   void start()
   {
+	DB::PrecargaAlcance precargaAlcance;
+	DB::PrecargaConexion(ip());	// lecturas de GLINE/TGLINE/geoip juntas y fuera del cerrojo
 	PROTO_GUARD;
 	if (!Server::IsExceptMask(ip()) && config["maxUsers"].as<long unsigned int>() <= Users.size()) {
 		SendAsServer("465 ZeusiRCd :" + Utils::make_string("", "The server has reached maximum number of connections."));

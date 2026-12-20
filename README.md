@@ -107,6 +107,16 @@ Un servidor hace de **hub** (el que tiene los datos de referencia) y los demás 
 8. **En el servidor nuevo, `services: false`** en `zeus.yaml`, para que no repita las tareas automáticas de los services (caducidades, ChanFix, AutoLimit, correos) que ya corren en el hub.
 9. **Arranca primero el hub y después el otro.** En el `ircd.log` del hub aparecerá `Sincronizando BDDs.` y `BDDs sincronizadas, se actualizaron: N registros.` Los dos servidores deben acabar con el mismo número de entradas en la tabla `LAST`.
 
+### Segundo servidor con la base de datos MySQL del hub (remota)
+
+Si en vez de una copia de SQLite los dos servidores comparten la base `mysql` del hub (`cluster: true`), el segundo la alcanza por una red más lenta, y cada consulta cuesta una ida y vuelta. Para que conectar un usuario no tarde varios segundos:
+
+- Cada hilo mantiene **una conexión permanente** a la base de datos en vez de abrir una por consulta, y las lecturas de un mismo evento (conectar, `NICK`/`USER`, `JOIN`) se piden **juntas, en una sola ida y vuelta**, fuera del cerrojo global.
+- `database: cache_ms: 3000` en el servidor remoto guarda unos segundos las lecturas repetidas (ver `example.yaml` para qué datos y qué límites). Los cambios hechos desde el otro servidor pueden tardar ese tiempo en verse. **En el hub no lo pongas.**
+- Las escrituras de `WHOWAS` se hacen en segundo plano: un fallo de la base de datos no bloquea al usuario, pero puede perder ese historial.
+- Con esto el cerrojo global (`global_lock`) se puede dejar activo en el servidor remoto. Medido en una prueba aislada con 54 ms de ida y vuelta a la base de datos: conectar un cliente pasó de unos 2,9 s a unos 0,11 s, y, con carga de conexiones continua, la espera mediana de los demás usuarios del servidor bajó de unos 5,6 s a unos 18 ms.
+- Si la base de datos está al otro lado de internet, **no abras el puerto 3306**: usa un túnel SSH o TLS.
+
 El envío entre servidores no bloquea (los mensajes se encolan y los envía un hilo aparte), así que reiniciar o arrancar los dos a la vez ya no los cuelga; aun así conviene arrancarlos de uno en uno.
 
 ## Otras distribuciones

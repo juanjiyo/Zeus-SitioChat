@@ -280,6 +280,9 @@ void ListenSSL::handle_handshake(std::shared_ptr<SSLUser> new_session, const boo
 void ListenSSL::handle_accept(std::shared_ptr<SSLUser> new_session,
   const boost::system::error_code& error)
 {
+  DB::PrecargaAlcance precargaAlcance;
+  if (!error)
+	DB::PrecargaConexion(new_session->ip());	// lecturas de GLINE/TGLINE/geoip juntas y fuera del cerrojo
   PROTO_GUARD;
   if (!error)
   {
