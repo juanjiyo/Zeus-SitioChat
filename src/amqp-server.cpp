@@ -36,6 +36,7 @@
 */
 
 #include "amqp.h"
+#include "ProtoLock.h"
 #include <proton/ssl.hpp>
 #include "Server.h"
 #include "Config.h"
@@ -84,6 +85,7 @@ void serveramqp::on_message(proton::delivery &d, proton::message &m) {
 	// Una entrega malformada o una excepcion al reenviar no debe escapar hacia
 	// los hilos de proton: antes abortaba el proceso entero.
 	try {
+	PROTO_GUARD;   // antes de ServersLock (orden en ProtoLock.h)
 	std::lock_guard<std::recursive_mutex> guard(ServersLock);
 	std::string message = proton::get<std::string>(m.body());
 	std::string sender = proton::get<std::string>(m.properties().get("sender"));

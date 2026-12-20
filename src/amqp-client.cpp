@@ -36,8 +36,10 @@
 */
 
 #include "amqp.h"
+#include "ProtoLock.h"
 
 void client::on_container_start(proton::container& c) {
+	PROTO_GUARD;   // lee config (REHASH la reemplaza bajo el cerrojo global)
 	if (AmqpTlsEnabled())
 		c.connect("amqps:" + url, AmqpTlsClientOptions());
 	else
@@ -48,6 +50,7 @@ void client::on_connection_open(proton::connection& c) {
 }
 
 void client::on_sendable(proton::sender &s) {
+	PROTO_GUARD;   // lee config (REHASH la reemplaza bajo el cerrojo global)
 	proton::message msg(queue);
 	std::string user;
 	std::string pass;

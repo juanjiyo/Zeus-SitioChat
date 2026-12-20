@@ -41,6 +41,81 @@
 std::map<std::string, unsigned int> mThrottle;
 std::set <Server*> Servers;
 std::recursive_mutex ServersLock;
+
+// ---- Cerrojo global del protocolo (ver include/ProtoLock.h) ----
+ProtoLockT protoLock;
+
+static long long ProtoAhoraNs() {
+	return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+void ProtoLockT::lock(const char *donde) {
+	if (!activo()) return;
+	if (esMio()) {          // recursivo: este hilo ya lo tiene
+		++profundidad_;
+		return;
+	}
+	m_.lock();
+	duenio_.store(std::this_thread::get_id(), std::memory_order_relaxed);
+	profundidad_ = 1;
+	donde_.store(donde, std::memory_order_relaxed);
+	desde_.store(ProtoAhoraNs(), std::memory_order_relaxed);
+}
+
+void ProtoLockT::unlock() {
+	if (!activo()) return;
+	if (--profundidad_ > 0)
+		return;
+	const long long ms = (ProtoAhoraNs() - desde_.load(std::memory_order_relaxed)) / 1000000;
+	const char *donde = donde_.load(std::memory_order_relaxed);
+	desde_.store(0, std::memory_order_relaxed);
+	donde_.store(nullptr, std::memory_order_relaxed);
+	duenio_.store(std::thread::id(), std::memory_order_relaxed);
+	m_.unlock();
+	if (ms >= 1000)   // fuera del cerrojo: no se escribe en el log reteniendolo
+		std::cerr << "[ProtoLock] retenido " << ms << " ms desde " << (donde ? donde : "?") << std::endl;
+}
+
+int ProtoLockT::soltar() {
+	if (!esMio())
+		return 0;
+	const int prof = profundidad_;
+	profundidad_ = 0;
+	desde_.store(0, std::memory_order_relaxed);
+	donde_.store(nullptr, std::memory_order_relaxed);
+	duenio_.store(std::thread::id(), std::memory_order_relaxed);
+	m_.unlock();
+	return prof;
+}
+
+void ProtoLockT::retomar(int profundidad, const char *donde) {
+	m_.lock();
+	duenio_.store(std::this_thread::get_id(), std::memory_order_relaxed);
+	profundidad_ = profundidad;
+	donde_.store(donde, std::memory_order_relaxed);
+	desde_.store(ProtoAhoraNs(), std::memory_order_relaxed);
+}
+
+long long ProtoLockT::msRetenido(const char **donde) const {
+	const long long d = desde_.load(std::memory_order_relaxed);
+	if (donde)
+		*donde = donde_.load(std::memory_order_relaxed);
+	return d == 0 ? 0 : (ProtoAhoraNs() - d) / 1000000;
+}
+
+void ProtoLockVigilante() {
+	std::thread([]() {
+		for (;;) {
+			std::this_thread::sleep_for(std::chrono::seconds(1));
+			const char *donde = nullptr;
+			const long long ms = protoLock.msRetenido(&donde);
+			if (ms > 60000) {
+				std::cerr << "[ProtoLock] BLOQUEADO " << ms << " ms desde " << (donde ? donde : "?") << ": se reinicia el servidor." << std::endl;
+				std::_Exit(70);   // run-watch.sh lo relanza; un servidor colgado no se relanza solo
+			}
+		}
+	}).detach();
+}
 extern Memos MemoMsg;
 std::mutex mutex_srv;
 
@@ -216,7 +291,12 @@ bool Server::CheckDNSBL(const std::string &ip) {
 			if (ipcliente.empty() == false && ipcliente.back() == '.')
 				ipcliente.pop_back();
 		}
-		const Dnsbl::Reply rd = Dnsbl::Query(ipcliente + suffix);
+		Dnsbl::Reply rd;
+		{
+			// La consulta DNS puede tardar segundos: no se retiene el cerrojo global mientras espera.
+			PROTO_SOLTAR;
+			rd = Dnsbl::Query(ipcliente + suffix);
+		}
 		if (rd.error)
 			DnsblError(suffix);
 		if (Dnsbl::Listed(rd, DnsblCodes(lista))) {
@@ -280,10 +360,12 @@ class ClienteEnvio : public client {
 	ClienteEnvio(const std::string &u, const std::string &i, std::string m) : client(u, i, m) {}
 	void on_tracker_accept(proton::tracker &t) override { ok = true; client::on_tracker_accept(t); }
 	void on_sender_error(proton::sender &s) override {
+		PROTO_GUARD;   // antes de ServersLock: acaba en Server::SQUIT y avisos a los operadores
 		std::lock_guard<std::recursive_mutex> guard(ServersLock);
 		client::on_sender_error(s);
 	}
 	void on_error(const proton::error_condition &c) override {
+		PROTO_GUARD;   // antes de ServersLock: avisa a los operadores
 		std::lock_guard<std::recursive_mutex> guard(ServersLock);
 		client::on_error(c);
 	}
@@ -371,6 +453,7 @@ void Server::send(std::string message)
 }
 
 void Server::sendBurst (Server *server) {
+	PROTO_GUARD;   // antes de ServersLock (orden en ProtoLock.h): recorre Users
 	std::lock_guard<std::recursive_mutex> guard(ServersLock);
 	server->send("HUB " + config["hub"].as<std::string>());
 	server->send("SERVER " + config["serverName"].as<std::string>());
@@ -471,7 +554,8 @@ size_t Server::count()
 }
 
 void Server::SQUIT(std::string nombre, bool del, bool send)
-{ DebugServ::say("SQUIT", std::string("Servidor") + DebugServ::BLUE + " " + nombre + DebugServ::C + " sale de la red.");
+{ PROTO_GUARD;   // antes de ServersLock: acaba en User::Exit de los usuarios remotos
+  DebugServ::say("SQUIT", std::string("Servidor") + DebugServ::BLUE + " " + nombre + DebugServ::C + " sale de la red.");
 	std::lock_guard<std::recursive_mutex> guard(ServersLock);
 	// User::QUIT() erases the entry from Users, so walking Users directly left
 	// both the iterator and the deleted User reachable (use after free).

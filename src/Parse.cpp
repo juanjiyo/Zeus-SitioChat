@@ -70,6 +70,7 @@ static std::string FilterClientTags(const std::string &tags)
 
 void User::Parse(std::string message)
 {
+	PROTO_GUARD;
 	// Tras Exit() el usuario ya no esta en Users: las lineas que quedaron en el bufer no se ejecutan.
 	if (quit)
 		return;

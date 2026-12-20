@@ -21,6 +21,11 @@ chanfix:
 # de los services (caducidad de nicks/canales, ChanFix, AutoLimit, correos, TGLINE), que ya corren en el hub.
 # Con un solo servidor, o en el hub, no lo pongas (por defecto es true).
 # services: false
+# Cerrojo global del protocolo (por defecto true): todo el codigo de comandos, temporizadores y enlaces se ejecuta de uno
+# en uno, lo que evita las carreras entre hilos. Con la base de datos en OTRO servidor (type: mysql remoto) cada consulta
+# tarda una ida y vuelta de red y, con el cerrojo, mientras un usuario conecta los demas esperan: en ese servidor se puede
+# poner global_lock: false (queda como antes de existir el cerrojo). En el hub y en un servidor unico, dejalo activo.
+# global_lock: false
 hub: HUB.ZeusIRCd.Net
 opers:
   - nick: test
@@ -86,14 +91,15 @@ listen6:
 dnsbl:
   - suffix: .dnsbl.dronebl.org
     reverse: true
-    codes: [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
   - suffix: .rbl.efnetrbl.org
     reverse: true
-    codes: [1, 4, 5]
-dnsbl6:
-  - suffix: .dnsbl.dronebl.org
+  - suffix: .zen.spamhaus.org
     reverse: true
-    codes: [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  - suffix: .dnsbl.sorbs.net
+    reverse: true
+dnsbl6:
+  - suffix: .zen.spamhaus.org
+    reverse: true
 modules:
   - path: modules/api.so
   - path: modules/away.so
@@ -149,11 +155,3 @@ modules:
   - path: modules/tagmsg.so
   - path: modules/watch.so
   - path: modules/whowas.so
-
-# cloak-keys (OBLIGATORIO): tres claves secretas distintas, de 80 a 1000 caracteres, con minusculas,
-# mayusculas y numeros. Sin ellas Zeus no arranca. instalar-zeus.sh las genera solas al crear zeus.yaml.
-# No las compartas ni las subas a git. Si las cambias, cambian los hosts cloakeados de todos los usuarios.
-# cloak-keys:
-#   - <clave 1>
-#   - <clave 2>
-#   - <clave 3>

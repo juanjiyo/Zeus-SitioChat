@@ -939,6 +939,7 @@ class httpd : public std::enable_shared_from_this<httpd>
 	void
 	create_response()
 	{
+		PROTO_GUARD;   // el hilo de la API toca Users y Channels: va dentro del cerrojo global del protocolo
 		response_.set(http::field::content_type, "application/json");
 		beast::ostream(response_.body()) << parse_request();
 	}

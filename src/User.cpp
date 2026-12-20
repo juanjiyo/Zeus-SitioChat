@@ -83,6 +83,7 @@ std::string User::messageHeader()
 }
 
 void User::Exit(bool close) {
+	PROTO_GUARD;   // antes de quit_mtx (orden en ProtoLock.h)
 	const std::scoped_lock<std::mutex> lock(quit_mtx);
 	if (quit == false)
 	{

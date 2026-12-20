@@ -39,7 +39,7 @@ public:
     , deadline(socket_.get_executor())
   {
   }
-  virtual ~PlainUser() { deadline.cancel(); };
+  virtual ~PlainUser() { PROTO_GUARD; deadline.cancel(); };
   
   std::string ip()
   {
@@ -54,6 +54,7 @@ public:
 
   void start()
   {
+	PROTO_GUARD;
 	if (!Server::IsExceptMask(ip()) && config["maxUsers"].as<long unsigned int>() <= Users.size()) {
 		SendAsServer("465 ZeusiRCd :" + Utils::make_string("", "The server has reached maximum number of connections."));
 		Close();
@@ -115,6 +116,7 @@ public:
   
   void check_deadline(const boost::system::error_code &e)
   {
+	PROTO_GUARD;
 	if (!e) {
 		if (quit)
 			return;
@@ -130,6 +132,7 @@ public:
   }
   
   void check_ping(const boost::system::error_code &e) {
+	PROTO_GUARD;
 	if (!e) {
 		if (quit)
 			return;

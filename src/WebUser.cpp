@@ -42,7 +42,7 @@ public:
     , deadline(io.get_executor())         // Usar executor del pool
     {
     }
-  virtual ~WebUser() { deadline.cancel(); };
+  virtual ~WebUser() { PROTO_GUARD; deadline.cancel(); };
 
   std::string ip()
   {
@@ -57,6 +57,7 @@ public:
 
   void start()
   {
+	PROTO_GUARD;
     deadline.cancel(); 
 	deadline.expires_from_now(boost::posix_time::seconds(10)); 
 	deadline.async_wait(std::bind(&WebUser::check_deadline, shared_from_this(), std::placeholders::_1));
@@ -69,6 +70,7 @@ public:
 
   void on_accept(boost::beast::error_code ec)
   {
+	PROTO_GUARD;
 	if (!ec)
 	{
 		handshake = true;
@@ -107,6 +109,7 @@ public:
   
   void check_deadline(const boost::system::error_code &e)
   {
+	PROTO_GUARD;
 	if (!e) {
 		if (quit)
 			return;
@@ -122,6 +125,7 @@ public:
   }
 
   void check_ping(const boost::system::error_code &e) {
+	PROTO_GUARD;
 	if (!e) {
 		if (quit)
 			return;
@@ -301,6 +305,7 @@ void
 ListenWSS::handle_accept(std::shared_ptr<WebUser> new_session,
   const boost::system::error_code& error)
 {
+	PROTO_GUARD;
 	if(!error)
 	{
 		if (!Server::IsExceptMask(new_session->ip()) && config["maxUsers"].as<long unsigned int>() <= Users.size()) {

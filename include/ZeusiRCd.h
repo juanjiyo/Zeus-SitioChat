@@ -21,6 +21,7 @@
 #include "Config.h"
 #include "amqp.h"
 #include "pool.h"
+#include "ProtoLock.h"
 #include <string>
 #include <set>
 #include <thread>

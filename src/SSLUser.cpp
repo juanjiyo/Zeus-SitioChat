@@ -41,7 +41,7 @@ public:
     {
     }
 
-  virtual ~SSLUser() { deadline.cancel(); };
+  virtual ~SSLUser() { PROTO_GUARD; deadline.cancel(); };
   
   std::string ip()
   {
@@ -56,6 +56,7 @@ public:
 
   void start()
   {
+	PROTO_GUARD;
 	deadline.cancel();
 	deadline.expires_from_now(boost::posix_time::seconds(10)); 
 	deadline.async_wait(std::bind(&SSLUser::check_deadline, shared_from_this(), std::placeholders::_1));
@@ -96,6 +97,7 @@ public:
   
   void check_deadline(const boost::system::error_code &e)
   {
+	PROTO_GUARD;
 	if (!e) {
 		if (quit)
 			return;
@@ -111,6 +113,7 @@ public:
   }
 
   void check_ping(const boost::system::error_code &e) {
+	PROTO_GUARD;
 	if (!e) {
 		if (quit)
 			return;
@@ -277,6 +280,7 @@ void ListenSSL::handle_handshake(std::shared_ptr<SSLUser> new_session, const boo
 void ListenSSL::handle_accept(std::shared_ptr<SSLUser> new_session,
   const boost::system::error_code& error)
 {
+  PROTO_GUARD;
   if (!error)
   {
 		if (!Server::IsExceptMask(new_session->ip()) && config["maxUsers"].as<long unsigned int>() <= Users.size()) {

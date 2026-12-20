@@ -49,7 +49,7 @@ extern std::recursive_mutex ServersLock;
 extern std::map<std::string, unsigned int> mThrottle;
 extern std::map<std::string, User *> Users;
 
-bool exiting = false;
+std::atomic<bool> exiting{false};
 time_t encendido = time(0);
 std::string OwnAMQP;
 
@@ -105,6 +105,7 @@ static void IniciarManejoSenales() {
 	sigaddset(&set, SIGINT);
 	sigaddset(&set, SIGTERM);
 	BloquearSenales();
+	ProtoLockVigilante();
 	std::thread([set]() {
 		int signum = 0;
 		sigset_t espera = set;
@@ -252,6 +253,10 @@ int main (int argc, char *argv[])
 	}
 
 	config = YAML::LoadFile(config_file);
+	// global_lock: false apaga el cerrojo global del protocolo (ver ProtoLock.h). Por defecto activo.
+	protoLock.configurar(!config["global_lock"] || config["global_lock"].as<bool>(true));
+	if (!protoLock.activo())
+		std::cout << "Cerrojo global del protocolo: DESACTIVADO (global_lock: false)." << std::endl;
 	{
 		std::string cerr_ = Cloak::Init();
 		if (cerr_.empty() == false) {
@@ -357,7 +362,9 @@ int main (int argc, char *argv[])
 	
 	while (!exiting) {
 		sleep(30);
-		// Bajo el cerrojo: el hilo del listener AMQP toca Users y Servers a la vez.
+		// Bajo el cerrojo global del protocolo y luego ServersLock (en ese orden): el hilo del listener AMQP y los
+		// hilos de los usuarios tocan Users y Servers a la vez.
+		PROTO_GUARD;
 		std::lock_guard<std::recursive_mutex> guard(ServersLock);
 		mThrottle.clear();
 		// services: false en zeus.yaml (solo para un servidor enlazado a un hub): este servidor no
