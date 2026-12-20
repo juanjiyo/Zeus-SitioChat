@@ -137,16 +137,47 @@ void User::Parse(std::string message)
 			return;
 		} else {
 			config = YAML::LoadFile(config_file);
+			// Conserva los enlaces ya establecidos (su nombre y su estado): antes se vaciaba la lista y se creaban objetos nuevos sin nombre,
+			// y Server::Send solo envia a los que tienen nombre, asi que el envio al otro servidor se quedaba cortado hasta reiniciar.
+			// Solo se quitan los enlaces que ya no estan en la configuracion y solo se anaden (con BURST, como al arrancar) los nuevos.
+			std::set<std::string> enConfig;
+			for (unsigned int i = 0; i < config["links"].size(); i++) {
+				if (config["links"][i]["ip"].as<std::string>() == OwnAMQP)
+					continue;
+				enConfig.insert(config["links"][i]["ip"].as<std::string>());
+			}
 			{
 				std::lock_guard<std::recursive_mutex> guard(ServersLock);
-				Servers.clear();
+				for (auto it = Servers.begin(); it != Servers.end();) {
+					if (enConfig.count((*it)->ip) == 0) {
+						(*it)->deadline.cancel();
+						it = Servers.erase(it);
+					} else
+						++it;
+				}
 			}
 			for (unsigned int i = 0; i < config["links"].size(); i++) {
 				if (config["links"][i]["ip"].as<std::string>() == OwnAMQP)
 					continue;
+				bool existe = false;
+				{
+					std::lock_guard<std::recursive_mutex> guard(ServersLock);
+					for (Server *srv : Servers) {
+						if (srv->ip == config["links"][i]["ip"].as<std::string>()) {
+							existe = true;
+							break;
+						}
+					}
+				}
+				if (existe)
+					continue;
 				Server *srv = new Server(config["links"][i]["ip"].as<std::string>(), config["links"][i]["port"].as<std::string>());
-				std::lock_guard<std::recursive_mutex> guard(ServersLock);
-				Servers.insert(srv);
+				{
+					std::lock_guard<std::recursive_mutex> guard(ServersLock);
+					Servers.insert(srv);
+				}
+				srv->send("BURST");
+				Server::sendBurst(srv);
 			}
 			
 			SendAsServer("002 " + mNickName + " :" + Utils::make_string(mLang, "The config has been reloaded."));
