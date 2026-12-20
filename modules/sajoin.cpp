@@ -34,7 +34,7 @@ class CMD_Sajoin : public Module
 		std::vector<std::string> results;
 		Utils::split(message, results, " ");
 		if (user->getMode('o') == false && StaffRankOf(user) < 4) {
-			user->deliver(":" + config["operserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "To make this action, you need identify first."));
+			user->deliver(":" + config["operserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "You need to be an IRCop to use this command."));
 			return;
 		}
 		else if (results.size() < 3) {
