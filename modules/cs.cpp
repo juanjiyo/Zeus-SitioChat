@@ -28,6 +28,8 @@
 #include "Config.h"
 #include "sha256.h"
 #include "staffrank.h"
+#include <map>
+extern std::map<std::string, unsigned int> bForce;
 #include "expiry.h"
 #include "chanmodes.h"
 #include <regex>
@@ -90,7 +92,7 @@ class CMD_CS : public Module
 			if (split.size() == 1) {
 				SendHelpBlock(user, config["chanserv"].as<std::string>(), "cs",
 					{"CHaN te permite administrar los canales registrados.", "Para registrar un canal, usa /msg CReG REGISTER."},
-					{{"Comandos para los usuarios:", {{"DROP", "Elimina el registro de un canal."}, {"UNBAN", "Quita los bans que te afectan en un canal."}, {"INVITE", "Te invita a un canal."}, {"DELACCESS", "Te quita de la lista de acceso de un canal."}, {"CLEAR", "Limpia modos, bans, ops, voces, usuarios o topic."}, {"MODE", "Cambia los modos de un canal."}, {"TOPIC", "Cambia el topic de un canal."}, {"KEY", "Pone o quita la clave de un canal."}, {"TRANSFER", "Cede un canal a otro nick."}, {"VOP", "Gestiona la lista de voices (+v)."}, {"HOP", "Gestiona la lista de halfops (+h)."}, {"AOP", "Gestiona la lista de operadores (+o)."}, {"SOP", "Gestiona la lista de super operadores."}, {"AKICK", "Gestiona la lista de expulsión automática."}, {"OP", "Da @ a un usuario."}, {"DEOP", "Quita @ a un usuario."}, {"HALFOP", "Da % a un usuario."}, {"DEHALFOP", "Quita % a un usuario."}, {"VOICE", "Da + a un usuario."}, {"DEVOICE", "Quita + a un usuario."}}}, {"Comandos informativos:", {{"INFO", "Muestra información de un canal."}}}, {"Opciones del canal:", {{"SET", "Cambia las opciones del canal."}, {"LEVELS", "Cambia el rango mínimo de cada acción."}}}, {"Comandos para IRCops:", {{"SUSPEND", "Suspende un canal."}, {"UNSUSPEND", "Quita la suspensión."}, {"LISTSUSPEND", "Lista los canales suspendidos."}, {"FORBID", "Prohíbe un canal."}, {"UNFORBID", "Quita la prohibición."}, {"LISTFORBID", "Lista los canales prohibidos."}}}},
+					{{"Comandos para los usuarios:", {{"DROP", "Elimina el registro de tu canal: DROP <#canal> <tu contraseña>."}, {"UNBAN", "Quita los bans que te afectan en un canal."}, {"INVITE", "Te invita a un canal."}, {"DELACCESS", "Te quita de la lista de acceso de un canal."}, {"CLEAR", "Limpia modos, bans, ops, voces, usuarios o topic."}, {"MODE", "Cambia los modos de un canal."}, {"TOPIC", "Cambia el topic de un canal."}, {"KEY", "Pone o quita la clave de un canal."}, {"TRANSFER", "Cede un canal a otro nick."}, {"VOP", "Gestiona la lista de voices (+v)."}, {"HOP", "Gestiona la lista de halfops (+h)."}, {"AOP", "Gestiona la lista de operadores (+o)."}, {"SOP", "Gestiona la lista de super operadores."}, {"AKICK", "Gestiona la lista de expulsión automática."}, {"OP", "Da @ a un usuario."}, {"DEOP", "Quita @ a un usuario."}, {"HALFOP", "Da % a un usuario."}, {"DEHALFOP", "Quita % a un usuario."}, {"VOICE", "Da + a un usuario."}, {"DEVOICE", "Quita + a un usuario."}}}, {"Comandos informativos:", {{"INFO", "Muestra información de un canal."}}}, {"Opciones del canal:", {{"SET", "Cambia las opciones del canal."}, {"LEVELS", "Cambia el rango mínimo de cada acción."}}}, {"Comandos para IRCops:", {{"DROP", "Elimina cualquier canal registrado (ADMIN y ROOT): DROP <#canal> <tu contraseña>."}, {"SUSPEND", "Suspende un canal."}, {"UNSUSPEND", "Quita la suspensión."}, {"LISTSUSPEND", "Lista los canales suspendidos."}, {"FORBID", "Prohíbe un canal."}, {"UNFORBID", "Quita la prohibición."}, {"LISTFORBID", "Lista los canales prohibidos."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -104,7 +106,7 @@ class CMD_CS : public Module
 					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "REGISTER is now handled by CReG: /cr REGISTER <#channel> [description]"));
 					return;
 				} else if (comando == "DROP") {
-					SendHelpTopic(user, config["chanserv"].as<std::string>(), "DROP", "Elimina el registro de un canal.", "drop <#canal>");
+					SendHelpTopic(user, config["chanserv"].as<std::string>(), "DROP", "Elimina el registro de un canal con todos sus datos (accesos, AKICK, niveles, memos). Como código de seguridad hay que escribir tu contraseña de NiCK. El fundador debe estar dentro del canal con @; un ADMIN o ROOT puede eliminar cualquier canal registrado sin estar dentro.", "drop <#canal> <contraseña>");
 					return;
 				} else if (comando == "LEVELS") {
 					SendHelpTopic(user, config["chanserv"].as<std::string>(), "LEVELS", "Cambia el rango mínimo (VOP, HOP, AOP, SOP o FOUNDER) que hace falta para cada acción: AUTOOP, AUTOHALFOP, AUTOVOICE, OPDEOP, HALFOPDEHALFOP, VOICEDEVOICE, UNBAN, INVITE, AKICK, ACC-CHANGE, SET y CLEAR. LIST las muestra y RESET las devuelve a su valor original. Solo el fundador.", "levels #canal <set opción rango|list|reset [opción]>");
@@ -188,8 +190,8 @@ class CMD_CS : public Module
 			user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "REGISTER is now handled by CReG: /cr REGISTER <#channel> [description]"));
 			return;
 		} else if (cmd == "DROP") {
-			if (split.size() < 2) {
-				SendSyntax(user, config["chanserv"].as<std::string>(), "Syntax: DROP <#channel>");
+			if (split.size() < 3) {
+				SendSyntax(user, config["chanserv"].as<std::string>(), "Syntax: DROP <#channel> <password>");
 				return;
 			} else if (Server::HUBExiste() == false) {
 				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The HUB doesnt exists, DBs are in read-only mode."));
@@ -197,13 +199,32 @@ class CMD_CS : public Module
 			} else if (user->getMode('r') == false) {
 				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "To make this action, you need identify first."));
 				return;
-			} else if (ChanServ::CanRegister(user, split[1]) == false) {
+			} else if (StaffRankOf(user) >= 3 && (Utils::checkchan(split[1]) == false || DB::EscapeChar(split[1]) == true)) {
+				// ADMIN y ROOT eliminan cualquier canal registrado sin estar dentro
+				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel name is not valid."));
+				return;
+			} else if (StaffRankOf(user) >= 3 && ChanServ::IsRegistered(split[1]) == false) {
+				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel %s is not registered.", split[1].c_str()));
+				return;
+			} else if (StaffRankOf(user) < 3 && ChanServ::CanRegister(user, split[1]) == false) {
 				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "You need to be into the channel and got @ to make %s.", "DROP"));
 				return;
-			} else if (ChanServ::IsFounder(user->mNickName, split[1]) == false) {
+			} else if (StaffRankOf(user) < 3 && ChanServ::IsFounder(user->mNickName, split[1]) == false) {
 				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "You are not the founder of the channel."));
 				return;
 			} else {
+				// El codigo de seguridad es la contrasena del propio nick (la misma comprobacion y limite de intentos que NiCK)
+				if (bForce[user->mNickName] >= 7) {
+					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Too much identify attempts for this nick. Try in 1 hour."));
+					return;
+				} else if (NickServ::Login(user->mNickName, split[2]) == false) {
+					bForce[user->mNickName]++;
+					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Wrong password."));
+					DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " en CHaN DROP para el nick" + DebugServ::BLUE + " " + user->mNickName);
+					return;
+				}
+				if (StaffRankOf(user) >= 3 && ChanServ::IsFounder(user->mNickName, split[1]) == false)
+					DebugServ::say("DROP", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "elimina el canal" + DebugServ::BLUE + " " + split[1]);
 				string sql = "DELETE FROM CANALES WHERE NOMBRE='" + split[1] + "';";
 				if (DB::SQLiteNoReturn(sql) == false) {
 					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel %s cannot be deleted. Please contact with an iRCop.", split[1].c_str()));
@@ -236,6 +257,7 @@ class CMD_CS : public Module
 				}
 				cexec("DELETE FROM CHANINFO WHERE CANAL='" + split[1] + "';");
 				cexec("DELETE FROM CHANLEVELS WHERE CANAL='" + split[1] + "';");
+				cexec("DELETE FROM CHANFIX WHERE CANAL='" + split[1] + "';");
 				MemoServ::DropChannel(split[1]);
 				sql = "DELETE FROM CMODES WHERE CANAL='" + split[1] + "';";
 				if (DB::SQLiteNoReturn(sql) == false) {

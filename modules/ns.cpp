@@ -129,13 +129,13 @@ class CMD_NS : public Module
 
 		std::string cmd = split[0];
 		std::transform(cmd.begin(), cmd.end(), cmd.begin(), ::toupper); if (cmd != "HELP") DebugServ::say("NICKSERV", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "usa" + DebugServ::BLUE + " NiCK " + DebugServ::RED + cmd + DebugServ::C + "");
-		if (UnknownCommand(user, config["nickserv"].as<std::string>(), cmd, {"DROP","EMAIL","FORBID","HELP","INFO","LANG","LIST","LISTFORBID","MARCA","MARCADEL","NOACCESS","NOCOLOR","NOMEMO","NOOP","ONLYREG","PASSWORD","REGISTER","SAREGISTER","SASET","SENDNEWPASS","SET","SHOWMAIL","STATUS","SWHOIS","UNFORBID","URL","VERIFY"})) return;
+		if (UnknownCommand(user, config["nickserv"].as<std::string>(), cmd, {"DROP","SUSPEND","EMAIL","FORBID","HELP","INFO","LANG","LIST","LISTFORBID","MARCA","MARCADEL","NOACCESS","NOCOLOR","NOMEMO","NOOP","ONLYREG","PASSWORD","REGISTER","SAREGISTER","SASET","SENDNEWPASS","SET","SHOWMAIL","STATUS","SWHOIS","UNFORBID","URL","VERIFY"})) return;
 		
 		if (cmd == "HELP") {
 			if (split.size() == 1) {
 				SendHelpBlock(user, config["nickserv"].as<std::string>(), "ns",
 					{"NiCK te permite registrar tu nick y configurar sus opciones.", "Para usar un nick registrado, escribe /nick nick:contraseña."},
-					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick>."}}}},
+					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"SUSPEND", "Suspende un nick: no puede identificarse y se desconecta a quien lo use (ADD / DEL / LIST)."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick> <tu contraseña>."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -145,7 +145,7 @@ class CMD_NS : public Module
 					// La ayuda de los comandos de IRCop solo se ve con el rango necesario
 					int need = 0;
 					if (comando == "LIST" || comando == "LISTFORBID") need = 1;
-					else if (comando == "MARCA" || comando == "MARCADEL" || comando == "FORBID" || comando == "UNFORBID" || comando == "SENDNEWPASS") need = 2;
+					else if (comando == "MARCA" || comando == "MARCADEL" || comando == "FORBID" || comando == "UNFORBID" || comando == "SENDNEWPASS" || comando == "SUSPEND") need = 2;
 					else if (comando == "SWHOIS" || comando == "SASET" || comando == "DROP") need = 3;
 					if (need > StaffRankOf(user)) {
 						user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "There is no help for that command."));
@@ -155,8 +155,11 @@ class CMD_NS : public Module
 				if (comando == "REGISTER") {
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "REGISTER", "Registra tu nick actual.", "register <contraseña>");
 					return;
+				} else if (comando == "SUSPEND") {
+					SendHelpTopic(user, config["nickserv"].as<std::string>(), "SUSPEND", "Suspende un nick registrado: nadie puede identificarse con él y se desconecta a quien lo esté usando. No lo borra (para eso está DROP). No puedes suspender un nick de rango igual o superior al tuyo, salvo que seas ROOT.", "suspend <add|del|list> [nick] [motivo]");
+					return;
 				} else if (comando == "DROP") {
-					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de otro ADMIN ni de un ROOT. Los usuarios no pueden eliminar su propio nick.", "drop <nick>");
+					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de otro ADMIN ni de un ROOT. Como código de seguridad hay que escribir tu contraseña de NiCK. Los nicks protegidos con OPeR EXCEPTIONS (nodrop) no se pueden eliminar. Los usuarios no pueden eliminar su propio nick.", "drop <nick> <contraseña>");
 					return;
 				} else if (comando == "EMAIL") {
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "EMAIL", "Cambia o quita el e-mail de tu nick.", "email <your@email.tld|off>");
@@ -794,8 +797,8 @@ class CMD_NS : public Module
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
 				return;
 			}
-			if (split.size() < 2) {
-				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: DROP <nick>");
+			if (split.size() < 3) {
+				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: DROP <nick> <password>");
 				return;
 			}
 			if (Server::HUBExiste() == false) {
@@ -813,6 +816,20 @@ class CMD_NS : public Module
 			}
 			if (rango < 4 && StaffRankOfNick(objetivo) >= 3) {
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Solo un ROOT puede eliminar el nick de un ADMIN o de otro ROOT.");
+				return;
+			}
+			if (DB::SQLiteReturnInt("SELECT COUNT(*) FROM EXCEPTIONS WHERE OPTION='nodrop' AND LOWER(IP)=LOWER('" + objetivo + "');") > 0) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :El nick " + objetivo + " está protegido y no se puede eliminar (OPeR EXCEPTIONS DEL " + objetivo + " nodrop lo desprotege).");
+				return;
+			}
+			// El codigo de seguridad es la contrasena del propio IRCop (misma comprobacion y limite de intentos que el resto de NiCK)
+			if (bForce[user->mNickName] >= 7) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Too much identify attempts for this nick. Try in 1 hour."));
+				return;
+			} else if (NickServ::Login(user->mNickName, split[2]) == false) {
+				bForce[user->mNickName]++;
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Wrong password."));
+				DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " en NiCK DROP para el nick" + DebugServ::BLUE + " " + user->mNickName);
 				return;
 			}
 			DebugServ::say("DROP", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "elimina el nick" + DebugServ::BLUE + " " + objetivo);
@@ -900,6 +917,111 @@ class CMD_NS : public Module
 				}
 			}
 			return;
+		} else if (cmd == "SUSPEND") {
+			// Movido desde OPeR: suspender un nick es un comando de NiCK (como SUSPEND de CHaN con los canales). Rango OPER o superior.
+			const std::string NS = config["nickserv"].as<std::string>();
+			auto aviso = [&](const std::string &t) { user->deliver(":" + NS + " NOTICE " + user->mNickName + " :" + t); };
+			if (StaffRankOf(user) < 2) {
+				aviso(Utils::make_string(user->mLang, "You do not have enough access."));
+				return;
+			} else if (split.size() < 2) {
+				SendSyntax(user, NS, "Syntax: SUSPEND <add|del|list> [nick] [reason]");
+				return;
+			} else if (Server::HUBExiste() == false) {
+				aviso(Utils::make_string(user->mLang, "The HUB doesnt exists, DBs are in read-only mode."));
+				return;
+			} else if (user->getMode('r') == false) {
+				aviso(Utils::make_string(user->mLang, "To make this action, you need identify first."));
+				return;
+			} else if (strcasecmp(split[1].c_str(), "ADD") == 0) {
+				if (split.size() < 3) {
+					SendSyntax(user, NS, "Syntax: SUSPEND <add|del|list> [nick] [reason]");
+					return;
+				}
+				const std::string nick = split[2];
+				std::string motivo;
+				for (unsigned int i = 3; i < split.size(); i++)
+					motivo += (i > 3 ? " " : "") + split[i];
+				if (motivo.empty())
+					motivo = "Sin motivo";
+				if (DB::EscapeChar(nick) == true || DB::EscapeChar(motivo) == true) {
+					aviso(Utils::make_string(user->mLang, "The GLINE contains non-valid characters."));
+					return;
+				} else if (NickServ::IsRegistered(nick) == false) {
+					aviso(Utils::make_string(user->mLang, "The nick %s is not registered.", nick.c_str()));
+					return;
+				} else if (NickServ::IsSuspended(nick) == true) {
+					aviso(Utils::make_string(user->mLang, "The nick %s is already suspended.", nick.c_str()));
+					return;
+				}
+				const int rangoUser = StaffRankOf(user);
+				if (rangoUser < 4 && StaffRankOfNick(nick) >= rangoUser) {
+					aviso(Utils::make_string(user->mLang, "You cannot suspend a nick of equal or higher rank."));
+					return;
+				}
+				User *u = User::FindUser(nick) ? User::GetUser(nick) : nullptr;
+				if (u && u->getMode('k') == true && rangoUser < 4) {
+					aviso(Utils::make_string(user->mLang, "The nick has protections enabled."));
+					return;
+				}
+				std::string sql = "INSERT INTO SUSPEND VALUES ('" + nick + "', '" + motivo + "', '" + user->mNickName + "');";
+				if (DB::SQLiteNoReturn(sql) == false) {
+					aviso(Utils::make_string(user->mLang, "The record can not be inserted."));
+					return;
+				}
+				if (config["database"]["cluster"].as<bool>() == false) {
+					sql = "DB " + DB::GenerateID() + " " + sql;
+					DB::AlmacenaDB(sql);
+					Server::Send(sql);
+				}
+				if (u) {
+					// Igual que KILL: quien este usando el nick queda desconectado.
+					const std::string nu = u->mNickName;
+					if (u->is_local == true)
+						u->Exit(true);
+					else {
+						u->QUIT();
+						Server::Send("SKILL " + nu);
+					}
+				}
+				DebugServ::say("SUSPEND", DebugServ::BLUE + user->mNickName + " " + DebugServ::RED + "SUSPENDE" + DebugServ::C + " el nick" + DebugServ::BLUE + " " + nick + DebugServ::C + ": " + motivo);
+				Oper oper;
+				oper.GlobOPs("Se ha suspendido el nick " + nick + " por " + user->mNickName + ". Motivo: " + motivo);
+			} else if (strcasecmp(split[1].c_str(), "DEL") == 0) {
+				if (split.size() < 3) {
+					SendSyntax(user, NS, "Syntax: SUSPEND <add|del|list> [nick] [reason]");
+					return;
+				}
+				const std::string nick = split[2];
+				if (DB::EscapeChar(nick) == true || NickServ::IsSuspended(nick) == false) {
+					aviso(Utils::make_string(user->mLang, "The nick %s is not suspended.", nick.c_str()));
+					return;
+				}
+				std::string sql = "DELETE FROM SUSPEND WHERE NICK='" + nick + "';";
+				if (DB::SQLiteNoReturn(sql) == false) {
+					aviso(Utils::make_string(user->mLang, "The record cannot be deleted."));
+					return;
+				}
+				if (config["database"]["cluster"].as<bool>() == false) {
+					sql = "DB " + DB::GenerateID() + " " + sql;
+					DB::AlmacenaDB(sql);
+					Server::Send(sql);
+				}
+				DebugServ::say("SUSPEND", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "quita la suspension del nick" + DebugServ::BLUE + " " + nick);
+				aviso(Utils::make_string(user->mLang, "Suspension removed."));
+			} else if (strcasecmp(split[1].c_str(), "LIST") == 0) {
+				vector<vector<string> > result = DB::SQLiteReturnVectorVector("SELECT NICK, WHO, MOTIVO FROM SUSPEND ORDER BY NICK;");
+				if (result.size() == 0) {
+					aviso(Utils::make_string(user->mLang, "There are no suspended nicks."));
+					return;
+				}
+				for (vector<vector<string> >::iterator it = result.begin(); it != result.end(); ++it) {
+					vector<string> row = *it;
+					aviso(Utils::make_string(user->mLang, "%s by %s. Reason: %s", row.at(0).c_str(), row.at(1).c_str(), row.at(2).c_str()));
+				}
+			} else {
+				aviso(Utils::make_string(user->mLang, "Syntax: SUSPEND <add|del|list> [nick] [reason]"));
+			}
 		} else if (cmd == "EMAIL") {
 			if (split.size() < 2) {
 				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: EMAIL <your@email.tld|OFF>");

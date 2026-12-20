@@ -62,6 +62,11 @@ database:
 # cache_ms: 3000
 nickserv: NiCK!*@*
 chanserv: CHaN!*@*
+
+# ROOT permanentes (nicks identificados). No se pueden quitar por comando. El resto de ROOT se gestiona con /msg OPeR ROOT ADD|DEL|LIST <nick>
+# y se guarda en la base de datos, asi que vale para todos los servidores enlazados. Descomenta y pon tu nick para el primer ROOT:
+#roots:
+#  - TuNick
 hostserv: vHost!*@*
 operserv: OPeR!*@*
 # GeoIP-ALLOWED: EN,ES

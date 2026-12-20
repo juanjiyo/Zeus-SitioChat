@@ -48,7 +48,7 @@ class CMD_CR : public Module
 		if (topic.length() > 300)
 			topic.resize(300);
 
-		string sql = "INSERT INTO CANALES VALUES ('" + chan + "', '" + user->mNickName + "', '+r', '', '" + encode_base64((const unsigned char*)topic.c_str(), topic.length()) + "',  " + std::to_string(time(0)) + ", " + std::to_string(time(0)) + ");";
+		string sql = "INSERT INTO CANALES (NOMBRE, OWNER, MODOS, CLAVE, TOPIC, REGISTERED, LASTUSED) VALUES ('" + chan + "', '" + user->mNickName + "', '+r', '', '" + encode_base64((const unsigned char*)topic.c_str(), topic.length()) + "',  " + std::to_string(time(0)) + ", " + std::to_string(time(0)) + ");";
 		if (DB::SQLiteNoReturn(sql) == false) {
 			say(user, svc, Utils::make_string(user->mLang, "The channel %s cannot be registered. Please contact with an iRCop.", chan.c_str()));
 			return;
