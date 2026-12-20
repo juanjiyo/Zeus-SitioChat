@@ -2151,8 +2151,8 @@ msgstr "Sintaxis: OPER <add|del|list> [nick] [preoper|oper|admin]"
 msgid "Syntax: PASSWORD <new_password>"
 msgstr "Sintaxis: PASSWORD <nueva_contraseña>"
 
-msgid "Syntax: REGISTER <password>"
-msgstr "Sintaxis: REGISTER <contraseña>"
+msgid "Syntax: REGISTER <password> <email>"
+msgstr "Sintaxis: REGISTER <contraseña> <e-mail>"
 
 msgid "Syntax: SET <#channel> <option> <value>"
 msgstr "Sintaxis: SET <#canal> <opción> <valor>"

@@ -165,7 +165,7 @@ class CMD_NS : public Module
 			if (split.size() == 1) {
 				SendHelpBlock(user, config["nickserv"].as<std::string>(), "ns",
 					{"NiCK te permite registrar tu nick y configurar sus opciones.", "Para usar un nick registrado, escribe /nick nick:contraseña."},
-					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"SUSPEND", "Suspende un nick: no puede identificarse y se desconecta a quien lo use (ADD / DEL / LIST)."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick> (te da un código; repítelo con él para confirmar)."}}}},
+					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual con contraseña y e-mail."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"SUSPEND", "Suspende un nick: no puede identificarse y se desconecta a quien lo use (ADD / DEL / LIST)."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick> (te da un código; repítelo con él para confirmar)."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -183,7 +183,7 @@ class CMD_NS : public Module
 					}
 				}
 				if (comando == "REGISTER") {
-					SendHelpTopic(user, config["nickserv"].as<std::string>(), "REGISTER", "Registra tu nick actual.", "register <contraseña>");
+					SendHelpTopic(user, config["nickserv"].as<std::string>(), "REGISTER", "Registra tu nick actual. El e-mail es obligatorio.", "register <contraseña> <e-mail>");
 					return;
 				} else if (comando == "SUSPEND") {
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "SUSPEND", "Suspende un nick registrado: nadie puede identificarse con él y se desconecta a quien lo esté usando. No lo borra (para eso está DROP). No puedes suspender un nick de rango igual o superior al tuyo, salvo que seas ROOT.", "suspend <add|del|list> [nick] [motivo]");
@@ -257,8 +257,8 @@ class CMD_NS : public Module
 				}
 			}
 		} else if (cmd == "REGISTER") {
-			if (split.size() < 2) {
-				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: REGISTER <password>");
+			if (split.size() < 3) {
+				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: REGISTER <password> <email>");
 				return;
 			} else if (user->getMode('r') == true) {
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s is already registered.", user->mNickName.c_str()));
@@ -271,7 +271,14 @@ class CMD_NS : public Module
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The password contains no valid characters (!:;')."));
 					return;
 				}
-				string sql = "INSERT INTO NICKS VALUES ('" + user->mNickName + "', '" + PassHash::Hash(split[1]) + "', '', '', '',  " + std::to_string(time(0)) + ", " + std::to_string(time(0)) + ");";
+				// El e-mail es obligatorio y se comprueba su formato igual que en EMAIL (en minusculas).
+				std::string email = split[2];
+				std::transform(email.begin(), email.end(), email.begin(), ::tolower);
+				if (email.length() > 254 || std::regex_match(email, std::regex("^[_a-z0-9-]+(\\.[_a-z0-9-]+)*@[a-z0-9-]+(\\.[a-z0-9-]+)*(\\.[a-z]{2,32})$")) == false) {
+					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The email seems to be wrong."));
+					return;
+				}
+				string sql = "INSERT INTO NICKS VALUES ('" + user->mNickName + "', '" + PassHash::Hash(split[1]) + "', '" + email + "', '', '',  " + std::to_string(time(0)) + ", " + std::to_string(time(0)) + ");";
 				if (DB::SQLiteNoReturn(sql) == false) {
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be registered. Please contact with an iRCop.", user->mNickName.c_str()));
 					return;
