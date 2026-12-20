@@ -189,7 +189,7 @@ class Command
 				return json;
 			} else {
 				std::string topic = Utils::make_string("", "The channel has been registered.");
-				std::string sql = "INSERT INTO CANALES VALUES ('" + args[0] + "', '" + args[1] + "', '+r', '', '" + encode_base64((const unsigned char*) topic.c_str(), topic.length()) + "',  " + std::to_string(time(0)) + ", " + std::to_string(time(0)) + ");";
+				std::string sql = "INSERT INTO CANALES (NOMBRE, OWNER, MODOS, CLAVE, TOPIC, REGISTERED, LASTUSED) VALUES ('" + args[0] + "', '" + args[1] + "', '+r', '', '" + encode_base64((const unsigned char*) topic.c_str(), topic.length()) + "',  " + std::to_string(time(0)) + ", " + std::to_string(time(0)) + ");";
 				if (DB::SQLiteNoReturn(sql) == false) {
 					ptree pt;
 					pt.put ("status", "ERROR");
