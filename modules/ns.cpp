@@ -156,7 +156,7 @@ class CMD_NS : public Module
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "REGISTER", "Registra tu nick actual.", "register <contraseña>");
 					return;
 				} else if (comando == "DROP") {
-					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de un ROOT. Los usuarios no pueden eliminar su propio nick.", "drop <nick>");
+					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de otro ADMIN ni de un ROOT. Los usuarios no pueden eliminar su propio nick.", "drop <nick>");
 					return;
 				} else if (comando == "EMAIL") {
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "EMAIL", "Cambia o quita el e-mail de tu nick.", "email <your@email.tld|off>");
@@ -788,7 +788,7 @@ class CMD_NS : public Module
 				return;
 			}
 		} else if (cmd == "DROP") {
-			// /msg NiCK DROP <nick>: solo ADMIN y ROOT. Un ADMIN no puede eliminar el nick de un ROOT; un ROOT puede eliminar cualquiera.
+			// /msg NiCK DROP <nick>: solo ADMIN y ROOT. Un ADMIN solo elimina nicks de rango inferior; solo un ROOT elimina el de un ADMIN o de otro ROOT.
 			const int rango = StaffRankOf(user);
 			if (rango < 3) {
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
@@ -811,8 +811,8 @@ class CMD_NS : public Module
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick/channel is not registered."));
 				return;
 			}
-			if (rango < 4 && StaffRankOfNick(objetivo) >= 4) {
-				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Un ADMIN no puede eliminar el nick de un ROOT.");
+			if (rango < 4 && StaffRankOfNick(objetivo) >= 3) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Solo un ROOT puede eliminar el nick de un ADMIN o de otro ROOT.");
 				return;
 			}
 			DebugServ::say("DROP", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "elimina el nick" + DebugServ::BLUE + " " + objetivo);
