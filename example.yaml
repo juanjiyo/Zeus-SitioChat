@@ -69,6 +69,8 @@ chanserv: CHaN!*@*
 #  - TuNick
 hostserv: vHost!*@*
 operserv: OPeR!*@*
+# Nick con el que escribe el canal #debug. Si no se define, usa el de operserv (OPeR).
+debugserv: DeBuG!*@*
 # GeoIP-ALLOWED: EN,ES
 # GeoIP-DENIED: IT,HL
 listen:
