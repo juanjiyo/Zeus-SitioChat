@@ -42,6 +42,36 @@ using namespace std;
 
 extern Memos MemoMsg;
 extern std::map<std::string, unsigned int> bForce;
+#include <random>
+#include <algorithm>
+
+// Codigo de confirmacion de DROP: lo genera el propio comando, vale 60 s, es de un solo uso y solo sirve para ese IRCop y ese objetivo.
+namespace {
+struct DropCodigo { std::string objetivo; std::string codigo; time_t caduca; };
+std::map<std::string, DropCodigo> dropCodigos;
+std::string DropMinus(std::string s) { std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); }); return s; }
+std::string DropNuevoCodigo() {
+	static const char abc[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+	std::random_device rd;
+	std::string c;
+	for (int i = 0; i < 6; i++)
+		c += abc[rd() % (sizeof(abc) - 1)];
+	return c;
+}
+// true: el codigo recibido es el vigente (y se consume). false: hay que pedir uno nuevo.
+bool DropCodigoValido(const std::string &quien, const std::string &objetivo, const std::string &recibido) {
+	const time_t ahora = time(0);
+	for (auto it = dropCodigos.begin(); it != dropCodigos.end();) {
+		if (it->second.caduca < ahora) it = dropCodigos.erase(it); else ++it;
+	}
+	auto it = dropCodigos.find(DropMinus(quien));
+	if (it == dropCodigos.end())
+		return false;
+	const bool ok = (it->second.objetivo == DropMinus(objetivo) && it->second.codigo == recibido);
+	dropCodigos.erase(it);
+	return ok;
+}
+}
 
 // PRIVATE, QUIT, FIRMA y TLF de un nick (lo usan SET y SASET). Devuelve "" si todo va bien (y deja el aviso en ok) o el texto del error.
 static std::string AplicarOpcionNick(User *user, const std::string &nick, const std::string &op, const std::string &val, std::string &ok) {
@@ -135,7 +165,7 @@ class CMD_NS : public Module
 			if (split.size() == 1) {
 				SendHelpBlock(user, config["nickserv"].as<std::string>(), "ns",
 					{"NiCK te permite registrar tu nick y configurar sus opciones.", "Para usar un nick registrado, escribe /nick nick:contraseña."},
-					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"SUSPEND", "Suspende un nick: no puede identificarse y se desconecta a quien lo use (ADD / DEL / LIST)."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick> <tu contraseña>."}}}},
+					{{"Comandos para los usuarios:", {{"REGISTER", "Registra tu nick actual."}, {"PASSWORD", "Cambia la contraseña de tu nick."}, {"EMAIL", "Cambia o quita el e-mail de tu nick."}, {"URL", "Cambia o quita la web de tu nick."}, {"LANG", "Cambia el idioma de los mensajes."}, {"SHOWMAIL", "Muestra u oculta tu e-mail."}, {"SET", "Cambia opciones de tu nick: PRIVATE, QUIT, FIRMA y TLF."}, {"NOMEMO", "No recibir memos."}, {"ONLYREG", "Solo recibir privados de nicks registrados."}, {"NOCOLOR", "Bloquear los mensajes con colores."}, {"NOOP", "Los servicios no te dan modos al entrar a un canal."}, {"NOACCESS", "No poder ser añadido a listas de acceso de canales."}}}, {"Comandos informativos:", {{"INFO", "Muestra la información de un nick."}, {"STATUS", "Dice si un nick está conectado, identificado o suspendido."}, {"VERIFY", "Dice si un nick es representante de la red."}}}, {"Comandos para IRCops:", {{"SAREGISTER", "Registra un nick sin confirmación: SAREGISTER <nick> <contraseña> <email>."}, {"SENDNEWPASS", "Envía una contraseña nueva por correo a un nick."}, {"SET NOEXPIRE", "Evita que tu nick caduque por inactividad: SET NOEXPIRE <ON|OFF>."}, {"SASET", "Cambia datos de otro nick: SASET <PASSWORD|EMAIL|URL|NOEXPIRE|PRIVATE|QUIT|FIRMA|TLF> <nick> <valor>."}, {"LIST", "Lista los nicks registrados que coinciden con un patrón."}, {"MARCA", "Añade una marca (nota) a un nick."}, {"MARCADEL", "Borra marcas de un nick."}, {"SWHOIS", "Añade una línea extra al WHOIS de un nick."}, {"FORBID", "Prohíbe un nick."}, {"UNFORBID", "Quita la prohibición de un nick."}, {"LISTFORBID", "Lista los nicks prohibidos."}, {"SUSPEND", "Suspende un nick: no puede identificarse y se desconecta a quien lo use (ADD / DEL / LIST)."}, {"DROP", "Elimina un nick registrado (ADMIN y ROOT): DROP <nick> (te da un código; repítelo con él para confirmar)."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -159,7 +189,7 @@ class CMD_NS : public Module
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "SUSPEND", "Suspende un nick registrado: nadie puede identificarse con él y se desconecta a quien lo esté usando. No lo borra (para eso está DROP). No puedes suspender un nick de rango igual o superior al tuyo, salvo que seas ROOT.", "suspend <add|del|list> [nick] [motivo]");
 					return;
 				} else if (comando == "DROP") {
-					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de otro ADMIN ni de un ROOT. Como código de seguridad hay que escribir tu contraseña de NiCK. Los nicks protegidos con OPeR EXCEPTIONS (nodrop) no se pueden eliminar. Los usuarios no pueden eliminar su propio nick.", "drop <nick> <contraseña>");
+					SendHelpTopic(user, config["nickserv"].as<std::string>(), "DROP", "Elimina un nick registrado con todos sus datos (opciones, accesos, canales de los que es fundador). Solo ADMIN y ROOT: un ADMIN no puede eliminar el nick de otro ADMIN ni de un ROOT. Pide confirmación: el primer DROP no borra nada y te da un código válido 60 segundos; vuelve a escribir el comando con ese código para eliminar. Los nicks protegidos con OPeR EXCEPTIONS (nodrop) no se pueden eliminar. Los usuarios no pueden eliminar su propio nick.", "drop <nick> [código]");
 					return;
 				} else if (comando == "EMAIL") {
 					SendHelpTopic(user, config["nickserv"].as<std::string>(), "EMAIL", "Cambia o quita el e-mail de tu nick.", "email <your@email.tld|off>");
@@ -797,8 +827,8 @@ class CMD_NS : public Module
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s cannot be deleted. Please contact with an iRCop.", user->mNickName.c_str()));
 				return;
 			}
-			if (split.size() < 3) {
-				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: DROP <nick> <password>");
+			if (split.size() < 2) {
+				SendSyntax(user, config["nickserv"].as<std::string>(), "Syntax: DROP <nick> [code]");
 				return;
 			}
 			if (Server::HUBExiste() == false) {
@@ -822,14 +852,17 @@ class CMD_NS : public Module
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :El nick " + objetivo + " está protegido y no se puede eliminar (OPeR EXCEPTIONS DEL " + objetivo + " nodrop lo desprotege).");
 				return;
 			}
-			// El codigo de seguridad es la contrasena del propio IRCop (misma comprobacion y limite de intentos que el resto de NiCK)
-			if (bForce[user->mNickName] >= 7) {
-				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Too much identify attempts for this nick. Try in 1 hour."));
+			// Confirmacion: el primer DROP no borra nada y da un codigo; el segundo, con ese codigo, borra.
+			if (split.size() < 3) {
+				const int canales = DB::SQLiteReturnInt("SELECT COUNT(*) FROM CANALES WHERE OWNER='" + objetivo + "';");
+				const std::string codigo = DropNuevoCodigo();
+				dropCodigos[DropMinus(user->mNickName)] = DropCodigo{DropMinus(objetivo), codigo, time(0) + 60};
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Vas a ELIMINAR el nick " + objetivo + " con sus opciones y accesos (canales de los que es fundador: " + std::to_string(canales) + "). No se puede deshacer.");
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Para confirmar, en los próximos 60 segundos escribe: DROP " + objetivo + " " + codigo);
 				return;
-			} else if (NickServ::Login(user->mNickName, split[2]) == false) {
-				bForce[user->mNickName]++;
-				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Wrong password."));
-				DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " en NiCK DROP para el nick" + DebugServ::BLUE + " " + user->mNickName);
+			}
+			if (DropCodigoValido(user->mNickName, objetivo, split[2]) == false) {
+				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Código incorrecto o caducado. No se ha eliminado nada. Escribe DROP " + objetivo + " para obtener uno nuevo.");
 				return;
 			}
 			DebugServ::say("DROP", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "elimina el nick" + DebugServ::BLUE + " " + objetivo);

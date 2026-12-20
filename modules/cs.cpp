@@ -30,6 +30,36 @@
 #include "staffrank.h"
 #include <map>
 extern std::map<std::string, unsigned int> bForce;
+#include <random>
+#include <algorithm>
+
+// Codigo de confirmacion de DROP: lo genera el propio comando, vale 60 s, es de un solo uso y solo sirve para ese IRCop y ese objetivo.
+namespace {
+struct DropCodigo { std::string objetivo; std::string codigo; time_t caduca; };
+std::map<std::string, DropCodigo> dropCodigos;
+std::string DropMinus(std::string s) { std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); }); return s; }
+std::string DropNuevoCodigo() {
+	static const char abc[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+	std::random_device rd;
+	std::string c;
+	for (int i = 0; i < 6; i++)
+		c += abc[rd() % (sizeof(abc) - 1)];
+	return c;
+}
+// true: el codigo recibido es el vigente (y se consume). false: hay que pedir uno nuevo.
+bool DropCodigoValido(const std::string &quien, const std::string &objetivo, const std::string &recibido) {
+	const time_t ahora = time(0);
+	for (auto it = dropCodigos.begin(); it != dropCodigos.end();) {
+		if (it->second.caduca < ahora) it = dropCodigos.erase(it); else ++it;
+	}
+	auto it = dropCodigos.find(DropMinus(quien));
+	if (it == dropCodigos.end())
+		return false;
+	const bool ok = (it->second.objetivo == DropMinus(objetivo) && it->second.codigo == recibido);
+	dropCodigos.erase(it);
+	return ok;
+}
+}
 #include "expiry.h"
 #include "chanmodes.h"
 #include <regex>
@@ -92,7 +122,7 @@ class CMD_CS : public Module
 			if (split.size() == 1) {
 				SendHelpBlock(user, config["chanserv"].as<std::string>(), "cs",
 					{"CHaN te permite administrar los canales registrados.", "Para registrar un canal, usa /msg CReG REGISTER."},
-					{{"Comandos para los usuarios:", {{"DROP", "Elimina el registro de tu canal: DROP <#canal> <tu contraseña>."}, {"UNBAN", "Quita los bans que te afectan en un canal."}, {"INVITE", "Te invita a un canal."}, {"DELACCESS", "Te quita de la lista de acceso de un canal."}, {"CLEAR", "Limpia modos, bans, ops, voces, usuarios o topic."}, {"MODE", "Cambia los modos de un canal."}, {"TOPIC", "Cambia el topic de un canal."}, {"KEY", "Pone o quita la clave de un canal."}, {"TRANSFER", "Cede un canal a otro nick."}, {"VOP", "Gestiona la lista de voices (+v)."}, {"HOP", "Gestiona la lista de halfops (+h)."}, {"AOP", "Gestiona la lista de operadores (+o)."}, {"SOP", "Gestiona la lista de super operadores."}, {"AKICK", "Gestiona la lista de expulsión automática."}, {"OP", "Da @ a un usuario."}, {"DEOP", "Quita @ a un usuario."}, {"HALFOP", "Da % a un usuario."}, {"DEHALFOP", "Quita % a un usuario."}, {"VOICE", "Da + a un usuario."}, {"DEVOICE", "Quita + a un usuario."}}}, {"Comandos informativos:", {{"INFO", "Muestra información de un canal."}}}, {"Opciones del canal:", {{"SET", "Cambia las opciones del canal."}, {"LEVELS", "Cambia el rango mínimo de cada acción."}}}, {"Comandos para IRCops:", {{"DROP", "Elimina cualquier canal registrado (ADMIN y ROOT): DROP <#canal> <tu contraseña>."}, {"SUSPEND", "Suspende un canal."}, {"UNSUSPEND", "Quita la suspensión."}, {"LISTSUSPEND", "Lista los canales suspendidos."}, {"FORBID", "Prohíbe un canal."}, {"UNFORBID", "Quita la prohibición."}, {"LISTFORBID", "Lista los canales prohibidos."}}}},
+					{{"Comandos para los usuarios:", {{"DROP", "Elimina el registro de tu canal: DROP <#canal> (te da un código; repítelo con él para confirmar)."}, {"UNBAN", "Quita los bans que te afectan en un canal."}, {"INVITE", "Te invita a un canal."}, {"DELACCESS", "Te quita de la lista de acceso de un canal."}, {"CLEAR", "Limpia modos, bans, ops, voces, usuarios o topic."}, {"MODE", "Cambia los modos de un canal."}, {"TOPIC", "Cambia el topic de un canal."}, {"KEY", "Pone o quita la clave de un canal."}, {"TRANSFER", "Cede un canal a otro nick."}, {"VOP", "Gestiona la lista de voices (+v)."}, {"HOP", "Gestiona la lista de halfops (+h)."}, {"AOP", "Gestiona la lista de operadores (+o)."}, {"SOP", "Gestiona la lista de super operadores."}, {"AKICK", "Gestiona la lista de expulsión automática."}, {"OP", "Da @ a un usuario."}, {"DEOP", "Quita @ a un usuario."}, {"HALFOP", "Da % a un usuario."}, {"DEHALFOP", "Quita % a un usuario."}, {"VOICE", "Da + a un usuario."}, {"DEVOICE", "Quita + a un usuario."}}}, {"Comandos informativos:", {{"INFO", "Muestra información de un canal."}}}, {"Opciones del canal:", {{"SET", "Cambia las opciones del canal."}, {"LEVELS", "Cambia el rango mínimo de cada acción."}}}, {"Comandos para IRCops:", {{"DROP", "Elimina cualquier canal registrado (ADMIN y ROOT): DROP <#canal> (te da un código; repítelo con él para confirmar)."}, {"SUSPEND", "Suspende un canal."}, {"UNSUSPEND", "Quita la suspensión."}, {"LISTSUSPEND", "Lista los canales suspendidos."}, {"FORBID", "Prohíbe un canal."}, {"UNFORBID", "Quita la prohibición."}, {"LISTFORBID", "Lista los canales prohibidos."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -106,7 +136,7 @@ class CMD_CS : public Module
 					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "REGISTER is now handled by CReG: /cr REGISTER <#channel> [description]"));
 					return;
 				} else if (comando == "DROP") {
-					SendHelpTopic(user, config["chanserv"].as<std::string>(), "DROP", "Elimina el registro de un canal con todos sus datos (accesos, AKICK, niveles, memos). Como código de seguridad hay que escribir tu contraseña de NiCK. El fundador debe estar dentro del canal con @; un ADMIN o ROOT puede eliminar cualquier canal registrado sin estar dentro.", "drop <#canal> <contraseña>");
+					SendHelpTopic(user, config["chanserv"].as<std::string>(), "DROP", "Elimina el registro de un canal con todos sus datos (accesos, AKICK, niveles, memos). Pide confirmación: el primer DROP no borra nada y te da un código válido 60 segundos; vuelve a escribir el comando con ese código para eliminar. El fundador debe estar dentro del canal con @; un ADMIN o ROOT puede eliminar cualquier canal registrado sin estar dentro.", "drop <#canal> [código]");
 					return;
 				} else if (comando == "LEVELS") {
 					SendHelpTopic(user, config["chanserv"].as<std::string>(), "LEVELS", "Cambia el rango mínimo (VOP, HOP, AOP, SOP o FOUNDER) que hace falta para cada acción: AUTOOP, AUTOHALFOP, AUTOVOICE, OPDEOP, HALFOPDEHALFOP, VOICEDEVOICE, UNBAN, INVITE, AKICK, ACC-CHANGE, SET y CLEAR. LIST las muestra y RESET las devuelve a su valor original. Solo el fundador.", "levels #canal <set opción rango|list|reset [opción]>");
@@ -190,8 +220,8 @@ class CMD_CS : public Module
 			user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "REGISTER is now handled by CReG: /cr REGISTER <#channel> [description]"));
 			return;
 		} else if (cmd == "DROP") {
-			if (split.size() < 3) {
-				SendSyntax(user, config["chanserv"].as<std::string>(), "Syntax: DROP <#channel> <password>");
+			if (split.size() < 2) {
+				SendSyntax(user, config["chanserv"].as<std::string>(), "Syntax: DROP <#channel> [code]");
 				return;
 			} else if (Server::HUBExiste() == false) {
 				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The HUB doesnt exists, DBs are in read-only mode."));
@@ -213,14 +243,18 @@ class CMD_CS : public Module
 				user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "You are not the founder of the channel."));
 				return;
 			} else {
-				// El codigo de seguridad es la contrasena del propio nick (la misma comprobacion y limite de intentos que NiCK)
-				if (bForce[user->mNickName] >= 7) {
-					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Too much identify attempts for this nick. Try in 1 hour."));
+				// Confirmacion: el primer DROP no borra nada y da un codigo; el segundo, con ese codigo, borra.
+				if (split.size() < 3) {
+					const int accesos = DB::SQLiteReturnInt("SELECT COUNT(*) FROM ACCESS WHERE CANAL='" + split[1] + "';");
+					const int akicks = DB::SQLiteReturnInt("SELECT COUNT(*) FROM AKICK WHERE CANAL='" + split[1] + "';");
+					const std::string codigo = DropNuevoCodigo();
+					dropCodigos[DropMinus(user->mNickName)] = DropCodigo{DropMinus(split[1]), codigo, time(0) + 60};
+					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Vas a ELIMINAR el canal " + split[1] + " con sus datos (accesos: " + std::to_string(accesos) + ", AKICK: " + std::to_string(akicks) + "). No se puede deshacer.");
+					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Para confirmar, en los próximos 60 segundos escribe: DROP " + split[1] + " " + codigo);
 					return;
-				} else if (NickServ::Login(user->mNickName, split[2]) == false) {
-					bForce[user->mNickName]++;
-					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "Wrong password."));
-					DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " en CHaN DROP para el nick" + DebugServ::BLUE + " " + user->mNickName);
+				}
+				if (DropCodigoValido(user->mNickName, split[1], split[2]) == false) {
+					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :Código incorrecto o caducado. No se ha eliminado nada. Escribe DROP " + split[1] + " para obtener uno nuevo.");
 					return;
 				}
 				if (StaffRankOf(user) >= 3 && ChanServ::IsFounder(user->mNickName, split[1]) == false)
