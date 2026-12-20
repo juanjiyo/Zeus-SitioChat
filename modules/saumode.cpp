@@ -20,7 +20,7 @@ class CMD_Saumode : public Module
 		Utils::split(message, results, " ");
 		if (!user->bSentNick)
 			return;
-		if (StaffRankOf(user) < 3) {
+		if (StaffRankOf(user) < 1) {
 			user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "Your staff rank does not allow this command."));
 			return;
 		} else if (results.size() < 3) {
@@ -36,8 +36,10 @@ class CMD_Saumode : public Module
 			user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick has protections enabled."));
 			return;
 		}
-		// o, r, z y w los pone el servidor; H solo tiene sentido en un IRCop.
-		const std::string permitidos = std::string("iInRDKT") + (StaffRankOf(user) >= 4 ? "HkqB" : (target->getMode('o') == true ? "Hkq" : ""));
+		// Cualquier IRCop (rango >= 1) puede dar i I n R D K T B. o, r, z y w los pone el servidor.
+		// H, k y q (protecciones) siguen siendo de ADMIN y ROOT, y H solo tiene sentido en un IRCop.
+		const int rango = StaffRankOf(user);
+		const std::string permitidos = std::string("iInRDKTB") + (rango >= 4 ? "Hkq" : ((rango >= 3 && target->getMode('o') == true) ? "Hkq" : ""));
 		bool add = true, malo = false;
 		char ultimo = 0;
 		std::string aplicados;

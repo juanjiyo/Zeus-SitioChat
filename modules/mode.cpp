@@ -314,7 +314,7 @@ class CMD_Mode : public Module
 			for (char c : results[2]) {
 				if (c == '+') add = true;
 				else if (c == '-') add = false;
-				else if (c == 'r') { /* +r/-r manual: se ignora sin avisar */ } else if ((std::string("iInRDT") + (StaffRankOf(user) >= 4 ? "WHqKkB" : (user->getMode('o') == true ? "WHq" : (add == false ? "W" : "")))).find(c) != std::string::npos) {
+				else if (c == 'r') { /* +r/-r manual: se ignora sin avisar */ } else if ((std::string("iInRDT") + (StaffRankOf(user) >= 4 ? "WHqKkB" : (user->getMode('o') == true ? "WHqB" : (add == false ? "W" : "")))).find(c) != std::string::npos) {
 					if (user->getMode(c) != add) {
 						user->setMode(c, add);
 						Server::Send(std::string("UMODE ") + user->mNickName + " " + (add ? "+" : "-") + c);
