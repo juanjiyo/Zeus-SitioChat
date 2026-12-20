@@ -58,7 +58,7 @@ void Oper::GlobOPs(const std::string &message) {
 			if (u->is_local == true)
 				u->SendAsServer("NOTICE " + u->mNickName + " :" + message);
 			else {
-				Server::Send("NOTICE " + config["serverName"].as<std::string>() + " " + u->mNickName + " " + message);
+				Server::Send("NOTICE " + config["serverName"].as<std::string>() + " " + u->mNickName + " :" + message);   // con ":" delante: sin el, el otro servidor entrega solo la primera palabra
 			}
 		}
     }

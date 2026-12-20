@@ -248,7 +248,8 @@ void Utils::split(const std::string& str, std::vector<std::string>& cont, const 
 
 void Utils::log(const std::string &message) {
 	Channel *chan = Channel::GetChannel("#debug");
-	const std::string sender = config["debugserv"] ? config["debugserv"].as<std::string>() : config["operserv"].as<std::string>();
+	// Los avisos de #debug siempre salen como DeBuG; solo cambia si zeus.yaml define otro debugserv. Nunca caen en OPeR.
+	const std::string sender = config["debugserv"] ? config["debugserv"].as<std::string>() : std::string("DeBuG!*@*");
 	if (config["hub"].as<std::string>() == config["serverName"].as<std::string>()) {
 		time_t now = time(0);
 		struct tm tm;
@@ -274,7 +275,7 @@ void Utils::log(const std::string &message) {
 	}
 	if (chan) {
 		chan->broadcast(":" + sender + " PRIVMSG #debug :" + message);
-		Server::Send("PRIVMSG " + sender + " #debug " + message);
+		Server::Send("PRIVMSG " + sender + " #debug :" + message);   // con ":" delante: sin el, el otro servidor entrega solo la primera palabra
 	}
 }
 
