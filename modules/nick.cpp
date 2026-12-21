@@ -32,6 +32,52 @@ extern time_t encendido;
 extern OperSet miRCOps;
 extern std::map<std::string, unsigned int> bForce;
 
+// Contraseñas falladas en /nick Nick:clave por IP: al 7º fallo dentro de 1 hora, TGLINE de 1 hora a esa IP.
+// Se ejecuta bajo el cerrojo global del protocolo (Parse). Devuelve true si el usuario ya no existe.
+static std::map<std::string, std::pair<int, time_t> > g_fallosIP;
+static const int NICK_FALLOS_GLINE = 7;
+static const int NICK_GLINE_SEGUNDOS = 3600;
+
+static void NickFalloOlvidar(User *user) { g_fallosIP.erase(user->mHost); }
+
+static bool NickFalloGline(User *user) {
+	const std::string ip = user->mHost;
+	if (ip.empty() || ip == "undefined" || ip == "127.0.0.1" || ip == "::1" || DB::EscapeChar(ip) == true || ip.find('\\') != std::string::npos)
+		return false;
+	const time_t now = time(0);
+	auto &f = g_fallosIP[ip];
+	if (now - f.second > NICK_GLINE_SEGUNDOS)
+		f.first = 0;
+	f.first++;
+	f.second = now;
+	if (f.first < NICK_FALLOS_GLINE)
+		return false;
+	g_fallosIP.erase(ip);
+	const std::string motivo = "Demasiados intentos de contrasena fallidos";
+	const std::string nick = user->mNickName;
+	ChanServ::ExecDB("DELETE FROM TGLINE WHERE IP='" + ip + "';");
+	ChanServ::ExecDB("INSERT INTO TGLINE VALUES ('" + ip + "', '" + motivo + "', '" + config["nickserv"].as<std::string>() + "', " + std::to_string(now) + ", " + std::to_string(NICK_GLINE_SEGUNDOS) + ");");
+	Oper oper;
+	oper.GlobOPs("Se ha insertado el TGLINE a la IP " + ip + " por " + config["nickserv"].as<std::string>() + ". Motivo: " + motivo);
+	DebugServ::say("PASS", DebugServ::RED + "TGLINE de 1 hora" + DebugServ::C + " a la IP " + ip + " por " + std::to_string(NICK_FALLOS_GLINE) + " claves incorrectas");
+	user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? nick : std::string("*")) + " :" + Utils::make_string(user->mLang, "Too much identify attempts for this nick. Try in 1 hour."));
+	std::vector<User *> victims;
+	for (auto &par : Users)
+		if (par.second != nullptr && par.second != user && par.second->mHost == ip)
+			victims.push_back(par.second);
+	for (User *v : victims) {
+		if (v->is_local == true)
+			v->Exit(true);
+		else {
+			const std::string n = v->mNickName;
+			v->QUIT();
+			Server::Send("SKILL " + n);
+		}
+	}
+	user->Exit(true);
+	return true;
+}
+
 class CMD_Nick : public Module
 {
 	public:
@@ -136,6 +182,7 @@ class CMD_Nick : public Module
 					user->mLang = lang;
 				cmdNick(user, nickname);
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "Welcome home."));
+				NickFalloOlvidar(user);
 				NickServ::UpdateLogin(user);
 				return;
 			} else if (NickServ::IsSuspended(nickname) == true) {
@@ -150,11 +197,13 @@ class CMD_Nick : public Module
 					bForce[nickname]++;
 					DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " para el nick" + DebugServ::BLUE + " " + nickname);
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "Wrong password."));
+					if (NickFalloGline(user)) return;
 					return;
 				} else {
 					bForce[nickname] = 1;
 					DebugServ::say("PASS", DebugServ::RED + "Clave incorrecta" + DebugServ::C + " para el nick" + DebugServ::BLUE + " " + nickname);
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "Wrong password."));
+					if (NickFalloGline(user)) return;
 					return;
 				}
 			} else if (User::FindUser(nickname)) {
@@ -194,6 +243,7 @@ class CMD_Nick : public Module
 					user->mLang = lang;
 				cmdNick(user, nickname);
 				user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "Welcome home."));
+				NickFalloOlvidar(user);
 				NickServ::UpdateLogin(user);
 				if (!user->sasl_account.empty())
 					user->PassWord.clear();
@@ -210,10 +260,12 @@ class CMD_Nick : public Module
 				else if (bForce.count(nickname) > 0) {
 					bForce[nickname]++;
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "Wrong password."));
+					if (NickFalloGline(user)) return;
 					return;
 				} else {
 					bForce[nickname] = 1;
 					user->deliver(":" + config["nickserv"].as<std::string>() + " NOTICE " + (user->bSentNick ? user->mNickName : std::string("*")) + " :" + Utils::make_string(user->mLang, "Wrong password."));
+					if (NickFalloGline(user)) return;
 					return;
 				}
 			} else if (User::FindUser(nickname)) {
