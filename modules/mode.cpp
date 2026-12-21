@@ -91,24 +91,20 @@ class CMD_Mode : public Module
 						std::transform(maskara.begin(), maskara.end(), maskara.begin(), ::tolower);
 						if (action == 1) {
 							if (chan->IsBan(maskara) == true) {
-								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN already exist."));
 							} else if (chan->bans.size() >= config["maxbans"].as<unsigned int>()) {
 								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "MaxBans has reached."));
 							} else {
 								chan->setBan(results[3+j], user->mNickName);
 								chan->broadcast(user->messageHeader() + "MODE " + chan->name + " +b " + results[3+j]);
-								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN has been set."));
 								Server::Send("CMODE " + user->mNickName + " " + chan->name + " +b " + results[3+j]);
 							}
 						} else {
 							if (chan->IsBan(maskara) == false) {
-								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN does not exist."));
 							} else {
 								for (auto ban : chan->bans)
 									if (ban->mask() == results[3+j]) {
 										chan->UnBan(ban);
 										chan->broadcast(user->messageHeader() + "MODE " + chan->name + " -b " + results[3+j]);
-										user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN has been deleted."));
 										Server::Send("CMODE " + user->mNickName + " " + chan->name + " -b " + results[3+j]);
 										break;
 									}
@@ -121,24 +117,20 @@ class CMD_Mode : public Module
 						std::transform(maskara.begin(), maskara.end(), maskara.begin(), ::tolower);
 						if (action == 1) {
 							if (chan->IsBan(maskara) == true) {
-								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN already exist."));
 							} else if (chan->pbans.size() >= config["maxbans"].as<unsigned int>()) {
 								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "MaxBans has reached."));
 							} else {
 								chan->setpBan(results[3+j], user->mNickName);
 								chan->broadcast(user->messageHeader() + "MODE " + chan->name + " +B " + results[3+j]);
-								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN has been set."));
 								Server::Send("CMODE " + user->mNickName + " " + chan->name + " +B " + results[3+j]);
 							}
 						} else {
 							if (chan->IsBan(maskara) == false) {
-								user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN does not exist."));
 							} else {
 								for (auto ban : chan->pbans)
 									if (ban->mask() == results[3+j]) {
 										chan->UnpBan(ban);
 										chan->broadcast(user->messageHeader() + "MODE " + chan->name + " -B " + results[3+j]);
-										user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The BAN has been deleted."));
 										Server::Send("CMODE " + user->mNickName + " " + chan->name + " -B " + results[3+j]);
 										break;
 									}
