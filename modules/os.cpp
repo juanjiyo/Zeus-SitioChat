@@ -64,7 +64,7 @@ class CMD_OS : public Module
 
 		std::string cmd = split[0];
 		std::transform(cmd.begin(), cmd.end(), cmd.begin(), ::toupper); if (cmd != "HELP") DebugServ::say("OPERSERV", DebugServ::BLUE + user->mNickName + " " + DebugServ::C + "usa" + DebugServ::BLUE + " OPeR " + DebugServ::RED + cmd + DebugServ::C + (split.size() > 1 ? " " + split[1] : std::string("")) + (split.size() > 2 && (cmd == "BOT" || cmd == "OPER" || cmd == "KILL" || cmd == "GLINE" || cmd == "TGLINE" || cmd == "PREOPER" || cmd == "ADMIN" || cmd == "ROOT") ? " " + split[2] : std::string("")));
-		if (UnknownCommand(user, config["operserv"].as<std::string>(), cmd, {"ADMIN","BOT","EXCEPTIONS","GLINE","HELP","KILL","OPER","PREOPER","ROOT","SETPASS","SHUN","SPAM","TGLINE"})) return;
+		if (UnknownCommand(user, config["operserv"].as<std::string>(), cmd, {"ADMIN","BOT","EXCEPTIONS","GLINE","HELP","KILL","OPER","PREOPER","ROOT","SHUN","SPAM","TGLINE"})) return;
 		
 		if (cmd == "HELP") {
 			if (split.size() == 1) {
@@ -73,7 +73,7 @@ class CMD_OS : public Module
 					{{"Comandos para PREOPER:", {{"EXCEPTIONS", "Excepciones de IP y nicks protegidos de DROP: LIST (PREOPER), ADD / DEL (OPER)."}}},
 					 {"Comandos para OPER:", {{"KILL", "Desconecta a un usuario."}, {"GLINE", "Gestiona los bloqueos de IP."}, {"SHUN", "Silencia una IP: no puede ejecutar comandos ni hablar (ADD / DEL / LIST)."}, {"TGLINE", "Gestiona los bloqueos de IP temporales."}, {"PREOPER", "Añade, quita o lista PREOPER (ADD / DEL / LIST)."}}},
 					 {"Comandos para ADMIN:", {{"OPER", "Añade, quita o lista OPER (ADD / DEL / LIST)."}, {"SPAM", "Gestiona la lista de palabras de spam."}, {"BOT", "Gestiona los bots oficiales (ADD / DEL / LIST)."}}},
-					 {"Comandos para ROOT:", {{"ADMIN", "Añade, quita o lista ADMIN (ADD / DEL / LIST)."}, {"ROOT", "Añade, quita o lista ROOT (ADD / DEL / LIST)."}, {"SETPASS", "Cambia la contraseña de un nick."}}}},
+					 {"Comandos para ROOT:", {{"ADMIN", "Añade, quita o lista ADMIN (ADD / DEL / LIST)."}, {"ROOT", "Añade, quita o lista ROOT (ADD / DEL / LIST)."}}}},
 					{});
 				return;
 			} else if (split.size() > 1) {
@@ -89,9 +89,6 @@ class CMD_OS : public Module
 					return;
 				} else if (comando == "KILL") {
 					SendHelpTopic(user, config["operserv"].as<std::string>(), "KILL", "Desconecta a un usuario.", "kill <nick>");
-					return;
-				} else if (comando == "SETPASS") {
-					SendHelpTopic(user, config["operserv"].as<std::string>(), "SETPASS", "Cambia la contraseña de un nick (solo Services Root).", "setpass <nick> <contraseña>");
 					return;
 				} else if (comando == "SPAM") {
 					SendHelpTopic(user, config["operserv"].as<std::string>(), "SPAM", "Gestiona la lista de palabras de spam (ADMIN).", "spam <add|del|list> [máscara] [CPNEAT] [motivo]");
@@ -320,34 +317,6 @@ class CMD_OS : public Module
 				oper.GlobOPs(Utils::make_string("", "The nick %s has been KILLed by %s.", u->mNickName.c_str(), user->mNickName.c_str()));
 			}
 			return;
-		} else if (cmd == "SETPASS") {
-			REQUIRE_ROOT();
-			if (split.size() < 3) {
-				SendSyntax(user, config["operserv"].as<std::string>(), "Syntax: SETPASS <nick> <password>");
-				return;
-			} else if (NickServ::IsRegistered(split[1]) == 0) {
-				user->deliver(":" + config["operserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick %s is not registered.", split[1].c_str()));
-				return;
-			} else if (Server::HUBExiste() == 0) {
-				user->deliver(":" + config["operserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The HUB doesnt exists, DBs are in read-only mode."));
-				return;
-			} else if (user->getMode('r') == false) {
-				user->deliver(":" + config["operserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "To make this action, you need identify first."));
-				return;
-			} else if (NickServ::IsRegistered(split[1]) == 1) {
-				string sql = "UPDATE NICKS SET PASS='" + PassHash::Hash(split[2]) + "' WHERE NICKNAME='" + split[1] + "';";
-				if (DB::SQLiteNoReturn(sql) == false) {
-					user->deliver(":NiCK NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The password for nick %s cannot be changed. Contact with an iRCop.", split[1].c_str()));
-					return;
-				}
-				if (config["database"]["cluster"].as<bool>() == false) {
-					sql = "DB " + DB::GenerateID() + " " + sql;
-					DB::AlmacenaDB(sql);
-					Server::Send(sql);
-				}
-				user->deliver(":" + config["operserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The password for nick %s has been changed to: %s", split[1].c_str(), split[2].c_str()));
-				return;
-			}
 		} else if (cmd == "SPAM") {
 			REQUIRE_RANK(3);
 			if (split.size() < 2) {
