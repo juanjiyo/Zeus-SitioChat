@@ -613,7 +613,7 @@ std::string Watch::Host (User *user) {
 }
 
 bool Watch::Service (const std::string &nick, std::string &ident, std::string &host) {
-	static const char *names[] = {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv", "debugserv"};
+	static const char *names[] = {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv", "spamserv", "debugserv"};
 	for (const char *n : names) {
 		if (!config[n]) continue;
 		const std::string mask = config[n].as<std::string>();

@@ -20,6 +20,7 @@
 #include "module.h"
 #include "Utils.h"
 #include "services.h"
+#include "spamserv.h"
 
 std::string& ltrim(std::string& str, const std::string& chars = "\t\n\v\f\r ");
 std::string& rtrim(std::string& str, const std::string& chars = "\t\n\v\f\r ");
@@ -85,11 +86,13 @@ class CMD_Privmsg : public Module
 					if (user->cap_echo_message) user->deliver(linea);
 				}
 				Server::Send(cmd + " " + user->mNickName + "!" + user->mIdent + "@" + user->mvHost + " " + chan->name + " " + mensaje);
+				// SpamServ: detecta spam, flood, publicidad... del usuario. Va al final: puede expulsarlo o desconectarlo.
+				SpamServ::OnChannelMessage(user, chan, mensaje);
 			}
 		}
 		else {
 			// /msg <servicio> <comando> equivale a /ns, /cs, /hs, /os, /cr
-			static const char *svc[][2] = {{"nickserv", "NS"}, {"chanserv", "CS"}, {"hostserv", "HS"}, {"operserv", "OS"}, {"cregserv", "CR"}, {"chanfixserv", "CF"}, {"memoserv", "MS"}, {"clonesserv", "CL"}};
+			static const char *svc[][2] = {{"nickserv", "NS"}, {"chanserv", "CS"}, {"hostserv", "HS"}, {"operserv", "OS"}, {"cregserv", "CR"}, {"chanfixserv", "CF"}, {"memoserv", "MS"}, {"clonesserv", "CL"}, {"spamserv", "SP"}};
 			for (auto &s : svc) {
 				if (!config[s[0]]) continue;
 				std::string sn = config[s[0]].as<std::string>();

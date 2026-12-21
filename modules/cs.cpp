@@ -23,6 +23,7 @@
 #include "Server.h"
 #include "oper.h"
 #include "Utils.h"
+#include "spamserv.h"
 #include "services.h"
 #include "base64.h"
 #include "Config.h"
@@ -293,6 +294,7 @@ class CMD_CS : public Module
 				cexec("DELETE FROM CHANLEVELS WHERE CANAL='" + split[1] + "';");
 				cexec("DELETE FROM CHANFIX WHERE CANAL='" + split[1] + "';");
 				MemoServ::DropChannel(split[1]);
+				SpamServ::Unregister(split[1]);
 				sql = "DELETE FROM CMODES WHERE CANAL='" + split[1] + "';";
 				if (DB::SQLiteNoReturn(sql) == false) {
 					user->deliver(":" + config["chanserv"].as<std::string>() + " NOTICE " + user->mNickName + " :" + Utils::make_string(user->mLang, "The channel %s cannot be deleted. Please contact with an iRCop.", split[1].c_str()));
@@ -1044,6 +1046,7 @@ class CMD_CS : public Module
 					cexec("DELETE FROM CHANINFO WHERE CANAL='" + split[1] + "';");
 					cexec("DELETE FROM CHANLEVELS WHERE CANAL='" + split[1] + "';");
 					MemoServ::DropChannel(split[1]);
+				SpamServ::Unregister(split[1]);
 					cexec("DELETE FROM CHANFIX WHERE CANAL='" + split[1] + "';");
 				}
 				cexec("REPLACE INTO CHANFORBID (CANAL, WHO, MOTIVO, TIEMPO) VALUES ('" + split[1] + "', '" + user->mNickName + "', '" + mb64 + "', " + std::to_string((long long) time(0)) + ");");

@@ -69,6 +69,7 @@ chanserv: CHaN!*@*
 #  - TuNick
 hostserv: vHost!*@*
 operserv: OPeR!*@*
+spamserv: SpamServ!*@*
 # Nick con el que escribe el canal #debug. Si no se define, usa el de operserv (OPeR).
 debugserv: DeBuG!*@*
 # GeoIP-ALLOWED: EN,ES
@@ -167,6 +168,18 @@ modules:
   - path: modules/setname.so
   - path: modules/shun.so
   - path: modules/silence.so
+  - path: modules/sp.so
   - path: modules/tagmsg.so
   - path: modules/watch.so
   - path: modules/whowas.so
+
+# SpamServ (antispam de canales). Todo es opcional; estos son los valores por defecto.
+# antispam:
+#   network_rules: https://tu.red/normas   # se muestra en los avisos
+#   short_ban_duration: 900                # segundos del ban corto
+#   long_ban_duration: 3600                # segundos del ban largo
+#   gline_duration: 3600                   # segundos del TGLINE tras un kill repetido
+#   strip_mirc_codes: true                 # ignora colores y negritas al analizar
+#   adv_chan_must_exist: true              # un #canal solo cuenta como publicidad si existe
+#   global_badwords: []                    # palabras prohibidas en todos los canales con SpamServ
+#   global_exceptions: []                  # excepciones validas en todos los canales

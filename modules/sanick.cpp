@@ -48,7 +48,7 @@ class CMD_Sanick : public Module
 			user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "The nick contains no-valid characters."));
 			return;
 		}
-		static const char *svc[] = {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv"};
+		static const char *svc[] = {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv", "spamserv"};
 		for (auto k : svc) {
 			if (config[k] && strcasecmp(config[k].as<std::string>().c_str(), newnick.c_str()) == 0) {
 				user->SendAsServer("461 " + user->mNickName + " :" + Utils::make_string(user->mLang, "That nick is reserved for services."));

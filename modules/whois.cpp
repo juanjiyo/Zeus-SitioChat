@@ -137,6 +137,7 @@ static bool WhoisServicio(User *user, const std::string &nick) {
 		{"chanfixserv", "Servicio de recuperación de canales"},
 		{"memoserv", "Servicio de mensajes"},
 		{"clonesserv", "Servicio de control de clones"},
+		{"spamserv", "Servicio antispam de canales"},
 		{"debugserv", "Servicio de depuración de la red"}};
 	for (auto &e : names) {
 		const char *n = e[0];

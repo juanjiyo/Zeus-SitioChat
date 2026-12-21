@@ -22,6 +22,7 @@
 #include "helpfmt.h"
 #include "Server.h"
 #include "services.h"
+#include "spamserv.h"
 #include "base64.h"
 
 class CMD_Join : public Module
@@ -146,6 +147,7 @@ class CMD_Join : public Module
 						ChanServ::CheckModes(user, chan->name);
 						MemoServ::NotifyChannelJoin(user, chan->name);
 						chan->increaseflood();
+						SpamServ::OnJoin(user, chan);
 						continue;
 					}
 				} else {
@@ -170,6 +172,7 @@ class CMD_Join : public Module
 						ChanServ::CheckModes(user, chan->name);
 						MemoServ::NotifyChannelJoin(user, chan->name);
 						chan->increaseflood();
+						SpamServ::OnJoin(user, chan);
 						continue;
 					}
 				}

@@ -16,6 +16,7 @@
 */
 
 #include "ZeusiRCd.h"
+#include "spamserv.h"
 #include "debugserv.h"
 #include "chanmodes.h"
 #include "services.h"
@@ -246,11 +247,13 @@ void Server::Parse(std::string message)
 			chan->setBan(x[4], x[1]);
 			chan->broadcast(":" + x[1] + " MODE " + chan->name + " +b " + x[4]);
 		} else if (x[3][1] == 'b' && add == false) {
-			for (auto ban : chan->bans) {
-				if (ban->mask() == x[4]) {
-					chan->broadcast(":" + x[1] + " MODE " + chan->name + " -b " + x[4]);
-					chan->UnBan(ban);
-				}
+			// copia de la lista: UnBan borra el elemento y el for sobre chan->bans seguia con un iterador invalido (SIGSEGV)
+			std::vector<Ban *> coinciden;
+			for (auto ban : chan->bans)
+				if (ban->mask() == x[4]) coinciden.push_back(ban);
+			for (auto ban : coinciden) {
+				chan->broadcast(":" + x[1] + " MODE " + chan->name + " -b " + x[4]);
+				chan->UnBan(ban);
 			}
 		} else if (x[3][1] == 'B' && add == true) {
 			chan->setpBan(x[4], x[1]);
@@ -355,8 +358,23 @@ void Server::Parse(std::string message)
 		User*  user = User::GetUser(x[1]);
 		Channel* chan = Channel::GetChannel(x[2]);
 		User*  victim = User::GetUser(x[3]);
-		if (chan && user && victim) {
-			victim->kick(user->mNickName, victim->mNickName, reason, chan);
+		// Un servicio (SpamServ) no es un usuario: su nombre completo llega como "kicker"
+		const bool servicio = (user == nullptr && SpamServ::Enabled() && strcasecmp(x[1].c_str(), SpamServ::Svc().c_str()) == 0);
+		if (chan && victim && (user || servicio)) {
+			victim->kick(user ? user->mNickName : x[1], victim->mNickName, reason, chan);
+		}
+	} else if (cmd == "SSBAN") {
+		// SSBAN <servicio> <#canal> <mascara> <segundos>: ban de SpamServ con duracion propia
+		if (x.size() < 5) {
+			oper.GlobOPs(Utils::make_string("", "ERROR: invalid %s.", "SSBAN"));
+			return;
+		}
+		Channel* chan = Channel::GetChannel(x[2]);
+		std::string mask = x[3];
+		std::transform(mask.begin(), mask.end(), mask.begin(), ::tolower);
+		if (chan && chan->IsBan(mask) == false) {
+			chan->setBan(x[3], x[1].substr(0, x[1].find('!')), atoi(x[4].c_str()));
+			chan->broadcast(":" + x[1] + " MODE " + chan->name + " +b " + x[3]);
 		}
 	} else if (cmd == "AWAY") {
 		if (x.size() < 2) {

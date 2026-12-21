@@ -303,6 +303,7 @@ void Channel::setMode(char mode, bool option) {
 void Ban::ExpireBan(const boost::system::error_code &e) {
 	if (!e)
 	{
+		PROTO_GUARD;   // temporizador en un hilo de E/S: sin el cerrojo global borraba bans mientras Server::Parse los recorria (SIGSEGV)
 		Channel* chan = Channel::GetChannel(canal);
 		if (chan) {
 			chan->broadcast(":" + config["chanserv"].as<std::string>() + " MODE " + chan->name + " -b " + this->mask());
@@ -406,7 +407,7 @@ void Channel::send_userlist(User* user) {
 	std::string names = "";
 	if (strcasecmp(name.c_str(), "#debug") == 0) {
 		// Los servicios son virtuales (no son usuarios): se anuncian como operadores de #debug.
-		for (const char *k : {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv", "debugserv"}) {
+		for (const char *k : {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv", "spamserv", "debugserv"}) {
 			if (!config[k]) continue;
 			std::string sn = config[k].as<std::string>();
 			sn = sn.substr(0, sn.find('!'));
@@ -446,8 +447,8 @@ void Channel::send_userlist(User* user) {
 	user->SendAsServer("366 " + user->mNickName + " "  + name + " :" + Utils::make_string(user->mLang, "End of /NAMES list."));
 }
 
-void Channel::setBan(std::string mask, std::string whois) {
-	Ban *ban = new Ban(name, mask, whois, time(0));
+void Channel::setBan(std::string mask, std::string whois, int secs) {
+	Ban *ban = new Ban(name, mask, whois, time(0), secs);
     channel_mtx.lock();
 	bans.insert(ban);
     channel_mtx.unlock();

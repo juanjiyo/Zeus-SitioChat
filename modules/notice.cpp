@@ -22,6 +22,7 @@
 #include "module.h"
 #include "Utils.h"
 #include "services.h"
+#include "spamserv.h"
 
 std::string& ltrim(std::string& str, const std::string& chars = "\t\n\v\f\r ");
 std::string& rtrim(std::string& str, const std::string& chars = "\t\n\v\f\r ");
@@ -85,6 +86,7 @@ class CMD_Notice : public Module
 					if (user->cap_echo_message) user->deliver(linea);
 				}
 				Server::Send(cmd + " " + user->mNickName + "!" + user->mIdent + "@" + user->mvHost + " " + chan->name + " " + mensaje);
+				SpamServ::OnChannelMessage(user, chan, mensaje);
 			}
 		}
 		else {

@@ -323,7 +323,25 @@ void DB::IniciarDB () {
     if (DB::SQLiteNoReturn(sql) == false) {
     	std::cout << Utils::make_string("", "Error at create the database %s.", "TGLINE") << std::endl;
 	}
-	
+
+	// SpamServ (antispam por canal): configuracion, palabras prohibidas / excepciones y cuentas de confianza
+	{
+		const bool my = config["database"]["type"].as<std::string>() == "mysql";
+		const std::string num = my ? "BIGINT" : "INT";
+		sql = my ? "CREATE TABLE IF NOT EXISTS SPAMSERV (CANAL VARCHAR(255) UNIQUE NOT NULL, FLAGS INT, INFO TEXT, EXC INT, EXCSPAM INT, EXCADV INT, EXCBAD INT, EXCCAPS INT, EXCFLOOD INT, CAPSMIN INT, CAPSPCT INT, SUSPEND " + num + ", REGISTERED " + num + ", REGBY TEXT );"
+		         : "CREATE TABLE IF NOT EXISTS SPAMSERV (CANAL TEXT UNIQUE NOT NULL COLLATE NOCASE, FLAGS INT, INFO TEXT, EXC INT, EXCSPAM INT, EXCADV INT, EXCBAD INT, EXCCAPS INT, EXCFLOOD INT, CAPSMIN INT, CAPSPCT INT, SUSPEND INT, REGISTERED INT, REGBY TEXT COLLATE NOCASE );";
+		if (DB::SQLiteNoReturn(sql) == false)
+			std::cout << Utils::make_string("", "Error at create the database %s.", "SPAMSERV") << std::endl;
+		sql = my ? "CREATE TABLE IF NOT EXISTS SPAMWORDS (CANAL VARCHAR(255) NOT NULL, TIPO VARCHAR(8) NOT NULL, PALABRA VARCHAR(255) NOT NULL );"
+		         : "CREATE TABLE IF NOT EXISTS SPAMWORDS (CANAL TEXT NOT NULL COLLATE NOCASE, TIPO TEXT NOT NULL, PALABRA TEXT NOT NULL );";
+		if (DB::SQLiteNoReturn(sql) == false)
+			std::cout << Utils::make_string("", "Error at create the database %s.", "SPAMWORDS") << std::endl;
+		sql = my ? "CREATE TABLE IF NOT EXISTS SPAMTRUST (CUENTA VARCHAR(255) NOT NULL, CANAL VARCHAR(255) NOT NULL, ISSUER TEXT, FECHA " + num + " );"
+		         : "CREATE TABLE IF NOT EXISTS SPAMTRUST (CUENTA TEXT NOT NULL COLLATE NOCASE, CANAL TEXT NOT NULL COLLATE NOCASE, ISSUER TEXT COLLATE NOCASE, FECHA INT );";
+		if (DB::SQLiteNoReturn(sql) == false)
+			std::cout << Utils::make_string("", "Error at create the database %s.", "SPAMTRUST") << std::endl;
+	}
+
 	return;
 }
 

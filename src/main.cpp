@@ -16,6 +16,7 @@
 */
 
 #include "ZeusiRCd.h"
+#include "spamserv.h"
 #include "Config.h"
 #include "Utils.h"
 #include "sha256.h"
@@ -380,6 +381,7 @@ int main (int argc, char *argv[])
 			Clones::Tick();
 		}
 		Channel::ReapRetired();
+		SpamServ::Tick();
 		Whowas::Prune();
 		Server::ConnectCloud();
 	}

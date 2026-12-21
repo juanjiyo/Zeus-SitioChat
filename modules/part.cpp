@@ -16,6 +16,7 @@
 */
 
 #include "ZeusiRCd.h"
+#include "spamserv.h"
 #include "chanmodes.h"
 #include "module.h"
 
@@ -41,6 +42,7 @@ class CMD_Part : public Module
 			chan->increaseflood();
 			ChanModes::event(chan->ev_jpn);
 			Server::Send("SPART " + user->mNickName + " " + chan->name);
+			SpamServ::OnPart(user, chan);
 			chan->part(user);
 		}
 	}

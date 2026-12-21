@@ -224,7 +224,7 @@ class User {
 		if (msg.compare(sp, pre.size(), pre) != 0) return msg;
 		std::string src = msg.substr(1, sp - 1);
 		src = src.substr(0, src.find('!'));
-		static const char *names[] = {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv"};
+		static const char *names[] = {"nickserv", "chanserv", "hostserv", "operserv", "cregserv", "chanfixserv", "memoserv", "clonesserv", "spamserv"};
 		for (const char *n : names) {
 			if (!config[n]) continue;
 			std::string sn = config[n].as<std::string>();
@@ -333,8 +333,9 @@ class NewUser : public User
 class Ban
 {
   public:
-	Ban (std::string &channel, std::string &mask, std::string &whois, time_t tim) : canal(channel), mascara(mask), who(whois), fecha(tim), deadline(boost::asio::system_executor()) {
-		time_t expire = config["banexpire"].as<int>() * 60;
+	Ban (std::string &channel, std::string &mask, std::string &whois, time_t tim, int secs = 0) : canal(channel), mascara(mask), who(whois), fecha(tim), deadline(boost::asio::system_executor()) {
+		// secs > 0: duracion propia (SpamServ); si no, banexpire (minutos) de zeus.yaml
+		time_t expire = secs > 0 ? (time_t) secs : (time_t) config["banexpire"].as<int>() * 60;
 		deadline.expires_from_now(boost::posix_time::seconds(expire)); 
 		deadline.async_wait(boost::bind(&Ban::ExpireBan, this, boost::asio::placeholders::error));
 	};
@@ -434,7 +435,7 @@ class Channel
 	void SBAN(std::string mask, std::string whois, std::string time);
 	void SPBAN(std::string mask, std::string whois, std::string time);
 	bool IsBan(std::string mask);
-	void setBan(std::string mask, std::string whois);
+	void setBan(std::string mask, std::string whois, int secs = 0);
 	void setpBan(std::string mask, std::string whois);
 	void resetflood();
 	void increaseflood();

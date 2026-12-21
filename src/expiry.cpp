@@ -155,6 +155,9 @@ void Expiry::Tick() {
 		Exec("DELETE FROM CHANINFO WHERE CANAL='" + c + "';");
 		Exec("DELETE FROM CHANLEVELS WHERE CANAL='" + c + "';");
 		Exec("DELETE FROM MEMOS WHERE DEST='" + c + "';");
+		Exec("DELETE FROM SPAMSERV WHERE CANAL='" + c + "';");
+		Exec("DELETE FROM SPAMWORDS WHERE CANAL='" + c + "';");
+		Exec("DELETE FROM SPAMTRUST WHERE CANAL='" + c + "';");
 		DebugServ::say("EXPIRE", DebugServ::BLUE + c + " " + DebugServ::C + "canal caducado por inactividad");
 	}
 	for (const std::string &nk : nicksBorrar) {
