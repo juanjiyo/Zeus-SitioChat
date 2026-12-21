@@ -306,8 +306,10 @@ void Ban::ExpireBan(const boost::system::error_code &e) {
 		PROTO_GUARD;   // temporizador en un hilo de E/S: sin el cerrojo global borraba bans mientras Server::Parse los recorria (SIGSEGV)
 		Channel* chan = Channel::GetChannel(canal);
 		if (chan) {
-			chan->broadcast(":" + config["chanserv"].as<std::string>() + " MODE " + chan->name + " -b " + this->mask());
-			Server::Send("CMODE " + config["chanserv"].as<std::string>() + " " + chan->name + " -b " + this->mask());
+			// el que quita el ban caducado es el propio servidor (como en ChatHispano), no un servicio
+			const std::string sn = config["serverName"].as<std::string>();
+			chan->broadcast(":" + sn + " MODE " + chan->name + " -b " + this->mask());
+			Server::Send("CMODE " + sn + " " + chan->name + " -b " + this->mask());
 			chan->UnBan(this);
 		}
 	}
